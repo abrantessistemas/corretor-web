@@ -113,6 +113,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   readonly colunaNome = new FormControl<number>(1, { nonNullable: true });
   readonly colunaContato = new FormControl<number>(2, { nonNullable: true });
   readonly nomeMensagem = new FormControl<string>('', { nonNullable: true });
+  readonly nomeEmpresaMensagem = new FormControl<string>('', { nonNullable: true });
 
   readonly periodo = new FormControl<string>('Bom dia', { nonNullable: true });
 
@@ -157,6 +158,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       this.colunaNome.valueChanges,
       this.colunaContato.valueChanges,
       this.nomeMensagem.valueChanges,
+      this.nomeEmpresaMensagem.valueChanges,
       this.periodo.valueChanges
     );
 
@@ -333,6 +335,10 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       mensagemAtual = mensagemAtual.replace('Adriano Abrantes', this.nomeMensagem.value);
     }
 
+    if (this.nomeEmpresaMensagem.value != null && this.nomeEmpresaMensagem.value !== '') {
+      mensagemAtual = mensagemAtual.replace('Conx', this.nomeEmpresaMensagem.value);
+    }
+
     const textoFormatado = `${periodoAtual} ${lead.nome} ${mensagemAtual}`.trim();
     const whatsappUrl = `https://wa.me/${lead.telefone}?text=${encodeURIComponent(textoFormatado)}`;
 
@@ -488,6 +494,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       intervalo: this.intervalo.value,
       colunaNome: this.colunaNome.value,
       nomeMensagem: this.nomeMensagem.value,
+      nomeEmpresaMensagem: this.nomeEmpresaMensagem.value,
       colunaContato: this.colunaContato.value,
       mensagemList: this.mensagemList(),
       periodo: this.periodo.value,
@@ -518,6 +525,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       if (estado.intervalo) this.intervalo.setValue(estado.intervalo, { emitEvent: false });
       if (estado.colunaNome !== undefined) this.colunaNome.setValue(estado.colunaNome, { emitEvent: false });
       if (estado.nomeMensagem !== undefined) this.nomeMensagem.setValue(estado.nomeMensagem, { emitEvent: false });
+      if (estado.nomeEmpresaMensagem !== undefined) this.nomeEmpresaMensagem.setValue(estado.nomeEmpresaMensagem, { emitEvent: false });
       if (estado.colunaContato !== undefined) this.colunaContato.setValue(estado.colunaContato, { emitEvent: false });
       if (estado.periodo !== undefined) this.periodo.setValue(estado.periodo, { emitEvent: false });
       if (estado.mensagemList) this.mensagemList.set(estado.mensagemList);
