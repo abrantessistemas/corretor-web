@@ -1819,324 +1819,387 @@ export class PropertyService {
   private readonly mensagensPadraoList = signal<MensagemPadrao[]>(
     [
       {
-        id: 1,
-        titulo: '🎉 Condições especiais para o seu apê!',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, consultor imobiliário da Conx!\n\n' +
-          'Chegou a hora de celebrar a conquista do seu novo lar! Tenho opções incríveis pelo Minha Casa Minha Vida que cabem no seu bolso.\n\n' +
-          'Qual região de SP faz seu olho brilhar?\n\nSe não quiser receber mensagens, digite SAIR.'
+        'id': 1,
+        'titulo': '🎉 Vamos encontrar seu próximo apartamento?',
+        'mensagem': 'tudo bem com você?\n\nMe chamo Adriano Abrantes, consultor imobiliário da Conx.\n\n' +
+          'Vi seu interesse em apartamentos em São Paulo e gostaria de saber: você ainda está procurando seu imóvel?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 2,
-        titulo: '🔑 Ainda está procurando o seu apê?',
-        mensagem: 'tudo bem por aí?\nAqui é o Adriano Abrantes, da Conx!\n\n' +
-          'Vi seu interesse em apartamento na planta e passei para saber: você ainda está na busca ou já pode comemorar a compra?\n\n' +
-          'Estou com condições super facilitadas de entrada! Qual região você procura?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
-      },
-      {
-        id: 3,
-        titulo: '🚀 Oportunidades para dar adeus ao aluguel!',
-        mensagem: 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor da Conx!\n\n' +
-          'Que tal transformar o valor do aluguel no seu próprio patrimônio? Tenho opções em São Paulo pelo Minha Casa Minha Vida perfeitas para o seu primeiro apê!\n\n' +
-          'Qual região combina mais com o seu estilo?\n\nSe preferir não receber mensagens, digite SAIR.'
-      },
-      {
-        id: 4,
-        titulo: '✨ O seu apê ainda está nos planos?',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, da Conx!\n\n' +
-          'A realização do sonho do apê próprio pode estar mais perto do que você imagina! Tenho excelentes opções na planta que se encaixam no seu orçamento.\n\n' +
-          'Em qual região de SP você adoraria morar?\n\n' +
+        'id': 2,
+        'titulo': '🔑 Seu apartamento ainda está nos planos?',
+        'mensagem': 'tudo bem com você?\nMeu nome é o Adriano, da Conx.\n\n' +
+          'Passando para saber se você continua procurando um apartamento ou se já encontrou seu novo lar.\n\n' +
+          'Se ainda estiver buscando, posso te ajudar!\n\n' +
           'Digite SAIR se não quiser receber mensagens.'
       },
       {
-        id: 5,
-        titulo: '🏡 Apê para morar ou investir?',
-        mensagem: 'tudo ótimo por aí?\nAdriano Abrantes aqui, consultor imobiliário em SP!\n\n' +
-          'Me conta: qual é a sua próxima grande conquista — um apê para morar ou para investir?\n\n' +
-          'Tenho oportunidades imperdíveis para vários perfis, inclusive pelo Minha Casa Minha Vida!\n\n' +
-          'Qual região você prefere?\n\nPara sair da lista, digite SAIR.'
-      },
-      {
-        id: 6,
-        titulo: '🎊 Vamos encontrar o seu novo apê?',
-        mensagem: 'tudo bem com você?\nAqui é o Adriano Abrantes!\n\n' +
-          'Estou com uma seleção especial de apartamentos em várias regiões de SP para você brindar essa nova fase!\n\n' +
-          'Qual bairro ou região você tem em mente?\n\n' +
+        'id': 3,
+        'titulo': '🏡 Está pensando em comprar seu primeiro apê?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor da Conx.\n\n' +
+          'Tenho opções de apartamentos em São Paulo, inclusive pelo Minha Casa Minha Vida.\n\n' +
+          'Você está pensando em comprar seu primeiro imóvel?\n\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 7,
-        titulo: '🎁 Novidades e opções incríveis para você!',
-        mensagem: 'tudo bem por aí?\nSou o Adriano Abrantes, da Conx!\n\n' +
-          'Lembrei do seu interesse em apartamentos e passei com ótimas notícias! Acabaram de surgir opções e condições especiais que têm tudo a ver com você.\n\n' +
-          'Qual região procura? Ou já conquistou as chaves?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
+        'id': 4,
+        'titulo': '✨ Posso te ajudar a encontrar seu apê?',
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes aqui, da Conx!\n\n' +
+          'Quero entender o que você procura para apresentar apartamentos que realmente façam sentido para você.\n\n' +
+          'Ainda tem interesse em comprar um imóvel?\n\nDigite SAIR para não receber mais mensagens.'
       },
       {
-        id: 8,
-        titulo: '🏢 Pronto para morar ou na planta?',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, consultor imobiliário!\n\n' +
-          'Seja para pegar as chaves rapidinho ou planejar com calma, tenho opções sensacionais prontas e na planta em São Paulo!\n\n' +
-          'Qual desses momentos combina mais com você hoje? Me conta a região que eu separo as melhores oportunidades!\n\nDigite SAIR se não quiser receber mensagens.'
+        'id': 5,
+        'titulo': '🏠 Apartamento para morar ou investir?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, consultor imobiliário da Conx.\n\n' +
+          'Estou selecionando oportunidades em São Paulo e gostaria de saber: ' +
+          'você procura um apartamento para morar ou investir?\n\nSe não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 9,
-        titulo: '🌟 Conquiste seu apê pelo Minha Casa Minha Vida!',
-        mensagem: 'tudo bem com você?\nAdriano Abrantes aqui!\n\n' +
-          'Sabia que dá para unir parcelas que cabem no bolso com a alegria de ter um cantinho só seu?\n\n' +
-          'Posso te mostrar opções incríveis pelo Minha Casa Minha Vida! Qual região de SP você procura?\n\n' +
+        'id': 6,
+        'titulo': '📍 Qual região combina com você?',
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, da Conx.\n\n' +
+          'Tenho opções de apartamentos em diferentes regiões de São Paulo.\n\n' +
+          'Qual bairro ou região você gostaria de conhecer?\n\nDigite SAIR se não quiser receber mensagens.'
+      },
+      {
+        'id': 7,
+        'titulo': '🎁 Tenho algumas opções para apresentar!',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Surgiram novas opções de apartamentos e gostaria de entender se alguma pode combinar com o que você procura.\n\n' +
+          'Você ainda está avaliando comprar um imóvel?\n\nDigite SAIR para não receber mensagens.'
+      },
+      {
+        'id': 8,
+        'titulo': '🏢 Pronto para morar ou na planta?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, consultor da Conx.\n\n' +
+          'Tenho opções de apartamentos prontos e também na planta em São Paulo.\n\n' +
+          'Qual dessas alternativas faz mais sentido para você hoje?\n\nSe não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 9,
+        'titulo': '🌟 Já conhece as opções do Minha Casa Minha Vida?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, consultor imobiliário da Conx.\n\n' +
+          'Existem opções de apartamentos pelo Minha Casa Minha Vida que podem se encaixar em diferentes perfis de renda.\n\n' +
+          'Você teria interesse em conhecer essas possibilidades?\n\nDigite SAIR se não quiser receber mensagens.'
+      },
+      {
+        'id': 10,
+        'titulo': '🚇 Gostaria de morar perto do metrô?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Estou buscando opções de apartamentos bem localizados em São Paulo.\n\n' +
+          'Morar próximo ao metrô é uma prioridade para você?\n\nSe não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 11,
+        'titulo': '🏡 Seu novo capítulo pode começar aqui!',
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, consultor da Conx.\n\n' +
+          'Quero te ajudar a encontrar um apartamento que combine com seu momento de vida.\n\n' +
+          'Você ainda pensa em conquistar seu imóvel próprio?\n\nDigite SAIR se não quiser receber mensagens.'
+      },
+      {
+        'id': 12,
+        'titulo': '🔑 Vamos encontrar um apartamento para você?',
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano, da Conx, aqui!\n\nCada pessoa tem um plano diferente na hora de comprar um imóvel.\n\n' +
+          'Você já sabe o tipo de apartamento que procura ou ainda está conhecendo as opções?\n\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 10,
-        titulo: '🚇 More pertinho do metrô e ganhe tempo!',
-        mensagem: 'tudo bem por aí?\nSou o Adriano Abrantes, consultor imobiliário em SP!\n\n' +
-          'Imagina trocar horas no trânsito por mais tempo livre para curtir a vida e a sua casa nova?\n\n' +
-          'Tenho opções super bem localizadas! Perto de qual estação de metrô você gostaria de morar?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
+        'id': 13,
+        'titulo': '✨ Já pensou em comprar seu apê pelo MCMV?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, consultor da Conx.\n\n' +
+          'Dependendo da sua renda e do seu perfil, o Minha Casa Minha Vida pode ' +
+          'oferecer condições interessantes para a compra do seu imóvel.\n\n' +
+          'Gostaria de conhecer as possibilidades?\n\nDigite SAIR para não receber mensagens.'
       },
       {
-        id: 11,
-        titulo: '🏡 Seu próximo capítulo começa aqui!',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, consultor imobiliário da Conx!\n\n' +
-          'Bora tirar o sonho do apê próprio do papel e transformar em motivo de festa?\n\n' +
-          'Tenho opções em São Paulo que combinam perfeitamente com o seu perfil.\n\n' +
-          'Qual região você gostaria de conhecer primeiro?\n\n' +
-          'Se não quiser receber mensagens, digite SAIR.'
+        'id': 14,
+        'titulo': '📍 Qual bairro seria ideal para você?',
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, da Conx.\n\n' +
+          'Quero conhecer melhor sua preferência para selecionar opções de apartamentos em São Paulo.\n\n' +
+          'Qual bairro ou região seria sua primeira escolha?\n\nSe não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 12,
-        titulo: '🔑 Vamos encontrar o apê ideal para você?',
-        mensagem: 'Adriano aqui, da Conx! Tudo ótimo por aí?\n\n' +
-          'Cada conquista tem o seu ritmo, e eu estou aqui para ajudar você a encontrar o apartamento perfeito para a sua renda e os seus sonhos!\n\n' +
-          'Em qual região de SP você se imagina morando?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
-      },
-      {
-        id: 13,
-        titulo: '✨ Seu apê está mais perto do que você imagina!',
-        mensagem: 'tudo bem com você?\nAqui é o Adriano Abrantes, da Conx!\n\n' +
-          'Já pensou em aproveitar os benefícios do Minha Casa Minha Vida para dar o start na compra do seu apartamento?\n\n' +
-          'Bora simular e descobrir as melhores opções para o seu perfil?\n\n' +
+        'id': 15,
+        'titulo': '💬 Me conta: qual é seu plano para o imóvel próprio?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, da Conx.\n\n' +
+          'Quero entender seu objetivo para apresentar oportunidades mais alinhadas ao que você procura.\n\n' +
+          'Sua prioridade é sair do aluguel, comprar o primeiro imóvel ou investir?\n\n' +
           'Digite SAIR se não quiser receber mensagens.'
       },
       {
-        id: 14,
-        titulo: '📍 O bairro certo transforma a sua rotina!',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, consultor imobiliário em SP!\n\n' +
-          'Além de um apê lindo, morar perto de tudo o que você ama faz toda a diferença no dia a dia!\n\n' +
-          'Qual bairro ou região é prioridade total para você?\n\n' +
-          'Se preferir não receber mensagens, digite SAIR.'
+        'id': 16,
+        'titulo': '🏠 Comprar agora ou se planejar para depois?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, consultor imobiliário da Conx.\n\n' +
+          'Tenho opções de apartamentos com diferentes valores e condições de compra.\n\n' +
+          'Você pretende comprar nos próximos meses ou ainda está se planejando?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 15,
-        titulo: '💬 Me conta o seu plano para o apê próprio!',
-        mensagem: 'Adriano Abrantes aqui, da Conx! Tudo bem?\n\n' +
-          'Quero ir direto ao ponto para te mostrar apenas oportunidades que façam você vibrar!\n\n' +
-          'Seu objetivo hoje é sair do aluguel, conquistar o primeiro imóvel ou investir?\n\n' +
-          'Me conta que eu te ajudo a realizar!\n\n' +
-          'Para sair da lista, digite SAIR.'
+        'id': 17,
+        'titulo': '🔎 Como está sua busca por apartamentos?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, da Conx.\n\n' +
+          'Tenho opções de apartamentos na planta e prontos para morar em São Paulo.\n\n' +
+          'Qual dessas opções você está procurando atualmente?\n\nDigite SAIR para não receber mensagens.'
       },
       {
-        id: 16,
-        titulo: '🏠 Uma oportunidade que combina com o seu momento!',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, consultor da Conx!\n\n' +
-          'Temos apartamentos com valores, plantas e condições super especiais esperando por você em SP!\n\n' +
-          'Você pretende comprar agora ou está se planejando para os próximos meses?\n\n' +
+        'id': 18,
+        'titulo': '🚇 Sua rotina pede uma boa localização?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, da Conx.\n\n' +
+          'Uma boa localização pode fazer muita diferença no dia a dia.\n\n' +
+          'Você prefere morar próximo ao metrô, ao trabalho ou em uma região específica?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 19,
+        'titulo': '💰 Já sabe quanto pretende investir no seu apê?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Posso te ajudar a encontrar apartamentos compatíveis com seu planejamento financeiro.\n\n' +
+          'Você já tem um valor de parcela em mente ou gostaria de conhecer suas possibilidades de financiamento?\n\n' +
           'Digite SAIR se não quiser receber mensagens.'
       },
       {
-        id: 17,
-        titulo: '🔎 Ainda está pesquisando apartamentos?',
-        mensagem: 'tudo bem por aí?\nAdriano Abrantes aqui, da Conx!\n\n' +
-          'Passando para saber como anda a busca pelo seu novo lar!\n\n' +
-          'Se ainda estiver pesquisando, tenho novidades incríveis tanto na planta quanto prontas para morar.\n\n' +
-          'O que faz mais sentido para você hoje?\n\n' +
+        'id': 20,
+        'titulo': '🌟 Seu projeto de comprar um apê continua?',
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, consultor da Conx.\n\n' +
+          'Passando para saber se comprar um apartamento ainda faz parte dos seus planos.\n\n' +
+          'Se sim, posso te apresentar algumas opções em São Paulo.\n\n' +
+          'Digite SAIR para não receber mais mensagens.'
+      },
+      {
+        'id': 21,
+        'titulo': '🥂 Já imaginou ter seu próprio apartamento?',
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, consultor da Conx.\n\n' +
+          'Tenho opções de apartamentos em São Paulo para diferentes momentos e objetivos.\n\n' +
+          'Você está planejando conquistar seu primeiro imóvel?\n\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 18,
-        titulo: '🚇 Mais praticidade e alegria no seu dia a dia!',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, consultor imobiliário!\n\n' +
-          'Já imaginou morar em um lugar estratégico que facilita o caminho para o trabalho e sobra tempo para curtir a vida?\n\n' +
-          'Qual estação de metrô ou região de SP seria o cenário ideal para você?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
-      },
-      {
-        id: 19,
-        titulo: '💰 Vamos planejar a conquista do seu apê?',
-        mensagem: 'tudo bem? Aqui é o Adriano Abrantes, da Conx!\n\n' +
-          'Toda grande conquista começa com um bom planejamento — e eu quero te ajudar a dar esse passo com segurança!\n\n' +
-          'Você já tem uma faixa de valor em mente ou quer descobrir todo o seu potencial de compra?\n\n' +
+        'id': 22,
+        'titulo': '🏊‍♂️ O que não pode faltar no seu condomínio?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Tenho opções de apartamentos com diferentes estruturas de lazer, como piscina, academia e espaços de convivência.\n\n' +
+          'Qual desses diferenciais é mais importante para você?\n\n' +
           'Digite SAIR se não quiser receber mensagens.'
       },
       {
-        id: 20,
-        titulo: '🌟 O projeto do seu apê continua de pé?',
-        mensagem: 'tudo bem com você?\nAdriano Abrantes aqui, consultor imobiliário da Conx!\n\n' +
-          'Às vezes, tudo o que falta para retomar um sonho é encontrar a oportunidade certa para comemorar!\n\n' +
-          'Esse projeto ainda está nos seus planos? Se estiver, me diz a região que você procura e vamos conversar!\n\n' +
+        'id': 23,
+        'titulo': '🤝 Você sabia que pode compor renda na compra?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, consultor da Conx.\n\n' +
+          'Dependendo das regras de financiamento, é possível compor renda com outras pessoas na compra do imóvel.\n\n' +
+          'Você teria interesse em conhecer essa possibilidade?\n\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 21,
-        titulo: '🥂 Bora brindar a conquista do seu apê?',
-        mensagem: 'tudo ótimo por aí?\nSou o Adriano Abrantes, consultor imobiliário da Conx!\n\n' +
-          'Imagina reunir quem você ama para inaugurar o seu próprio apartamento? Tenho opções incríveis em São Paulo com condições que tornam esse sonho super possível!\n\n' +
-          'Qual região de SP combina mais com a sua rotina?\n\n' +
-          'Se não quiser receber mensagens, digite SAIR.'
-      },
-      {
-        id: 22,
-        titulo: '🏊‍♂️ Lazer completo no seu novo lar!',
-        mensagem: 'tudo bem com você?\nAqui é o Adriano Abrantes, da Conx!\n\n' +
-          'Já pensou em morar em um condomínio com piscina, academia e área de festa sem sair de casa? Tenho opções sensacionais em SP que cabem no seu planejamento!\n\n' +
-          'Em qual região você gostaria de viver essa experiência?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
-      },
-      {
-        id: 23,
-        titulo: '🤝 Dá para somar renda e conquistar seu apê!',
-        mensagem: 'tudo bem por aí?\nSou o Adriano Abrantes, consultor da Conx!\n\n' +
-          'Sabia que dá para somar renda com até 3 pessoas para facilitar a aprovação e conquistar um apê ainda melhor?\n\n' +
-          'Posso te mostrar opções incríveis pelo Minha Casa Minha Vida! Qual região de SP você procura?\n\n' +
+        'id': 24,
+        'titulo': '💼 Você tem FGTS disponível para usar na compra?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, da Conx.\n\n' +
+          'O FGTS pode ser utilizado na compra do imóvel, desde que sejam atendidos os requisitos do financiamento.\n\n' +
+          'Você possui saldo de FGTS?\n\n' +
           'Digite SAIR se não quiser receber mensagens.'
       },
       {
-        id: 24,
-        titulo: '💼 Use seu FGTS para dar o start no seu apê!',
-        mensagem: 'tudo bem com você?\nAdriano Abrantes aqui, consultor imobiliário em SP!\n\n' +
-          'Que tal colocar o saldo do seu FGTS para trabalhar a seu favor e abater a entrada do seu apartamento próprio?\n\n' +
-          'Me conta qual região você prefere que eu separo as melhores oportunidades!\n\n' +
-          'Se preferir não receber mensagens, digite SAIR.'
+        'id': 25,
+        'titulo': '📈 Já considerou comprar um apartamento na planta?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, da Conx.\n\n' +
+          'Comprar na planta pode oferecer alternativas de pagamento e ' +
+          'planejamento durante o período de obras, conforme as condições do empreendimento.\n\n' +
+          'Você teria interesse em conhecer essas opções?\n\nSe não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 25,
-        titulo: '📈 Valorização garantida comprando na planta!',
-        mensagem: 'tudo ótimo com você?\nAqui é o Adriano Abrantes, da Conx!\n\n' +
-          'Comprar na planta é uma das formas mais inteligentes de conquistar seu imóvel com entrada parcelada e ver seu patrimônio valorizar até a entrega das chaves!\n\n' +
-          'Qual bairro ou região de SP está nos seus planos?\n\n' +
-          'Para sair da lista, digite SAIR.'
+        'id': 26,
+        'titulo': '🎯 Qual tamanho de apartamento você procura?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Tenho opções de diferentes plantas, desde studios até apartamentos de 2 dormitórios.\n\n' +
+          'Qual tamanho de imóvel atende melhor ao que você procura?\n\nDigite SAIR para não receber mensagens.'
       },
       {
-        id: 26,
-        titulo: '🎯 Qual é o tamanho ideal do seu próximo apê?',
-        mensagem: 'tudo bem por aí?\nSou o Adriano Abrantes, consultor imobiliário da Conx!\n\n' +
-          'Seja um studio moderno e prático ou um 2 dormitórios cheio de conforto, tenho novidades incríveis chegando em São Paulo!\n\n' +
-          'Qual planta e qual região fazem mais sentido para o seu momento hoje?\n\n' +
+        'id': 27,
+        'titulo': '⚡ Quer conhecer novas opções de apartamentos?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, consultor da Conx.\n\n' +
+          'Estou acompanhando novas opções e condições comerciais de empreendimentos em São Paulo.\n\n' +
+          'Você gostaria de conhecer oportunidades na região que procura?\n\nSe não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 28,
+        'titulo': '🛡️ Segurança também faz parte da escolha do seu apê!',
+        'mensagem': 'tudo bem com você?\nSou Adriano, consultor imobiliário da Conx.\n\n' +
+          'Na hora de escolher um apartamento, os diferenciais do condomínio também fazem diferença.\n\n' +
+          'Portaria e segurança estão entre suas prioridades?\n\nDigite SAIR se não quiser receber mensagens.'
+      },
+      {
+        'id': 29,
+        'titulo': '📅 Que tal planejar a compra do seu apartamento?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Posso te ajudar a entender as possibilidades de compra de um apartamento de acordo com seu planejamento.\n\n' +
+          'Você pretende realizar essa compra ainda este ano ou mais adiante?\n\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 27,
-        titulo: '⚡ Oportunidades fresquinhas acabaram de chegar!',
-        mensagem: 'tudo bem com você?\nAdriano Abrantes aqui, da Conx!\n\n' +
-          'Acabamos de liberar tabelas e condições especiais em empreendimentos super procurados de SP — daquelas oportunidades que dão motivo de sobra para comemorar!\n\n' +
-          'Qual região você quer priorizar na sua busca?\n\n' +
+        'id': 30,
+        'titulo': '💬 Uma pergunta rápida sobre seu futuro apartamento!',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, da Conx.\n\n' +
+          'Se pudesse escolher hoje, qual região de São Paulo seria sua primeira opção para morar?\n\n' +
+          'Quero entender sua preferência para encontrar boas alternativas.\n\nDigite SAIR se não quiser receber mensagens.'
+      },
+      {
+        'id': 31,
+        'titulo': '🎉 Conhece as opções de entrada parcelada?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Alguns empreendimentos na planta oferecem condições de parcelamento da entrada durante as obras, ' +
+          'conforme a negociação.\n\n' +
+          'Você gostaria de conhecer essas possibilidades?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 32,
+        'titulo': '🏡 Uma varanda faz diferença no seu apartamento?',
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, da Conx.\n\n' +
+          'Tenho opções de apartamentos com diferentes plantas e características.\n\n' +
+          'Ter uma varanda no seu próximo imóvel é algo importante para você?\n\n' +
           'Digite SAIR se não quiser receber mensagens.'
       },
       {
-        id: 28,
-        titulo: '🛡️ Segurança e tranquilidade para a sua família!',
-        mensagem: 'tudo bem por aí?\nSou o Adriano Abrantes, consultor imobiliário em SP!\n\n' +
-          'Nada melhor do que chegar em casa com portaria 24h, estrutura moderna e toda a tranquilidade que você merece!\n\n' +
-          'Tenho ótimas opções em várias regiões de São Paulo. Onde você gostaria de morar?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
+        'id': 33,
+        'titulo': '💰 Você conhece os benefícios do Minha Casa Minha Vida?',
+        'mensagem': 'tudo bem com você?\nAdriano, consultor imobiliário da Conx, aqui.\n\n' +
+          'Dependendo da renda e das condições do imóvel, o programa pode oferecer subsídios e ' +
+          'taxas de financiamento diferenciadas.\n\n' +
+          'Gostaria de saber se seu perfil pode se enquadrar?\n\n' +
+          'Digite SAIR para não receber mensagens.'
       },
       {
-        id: 29,
-        titulo: '📅 Que tal virar o ano planejando a mudança?',
-        mensagem: 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor da Conx!\n\n' +
-          'Toda grande conquista começa com uma conversa leve e sem compromisso! Bora descobrir o que o seu orçamento já permite conquistar hoje?\n\n' +
-          'Qual região de SP seria o destino perfeito para o seu novo apê?\n\n' +
+        'id': 34,
+        'titulo': '🐾 Seu pet também faz parte da escolha do imóvel?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, da Conx.\n\n' +
+          'Na hora de escolher um apartamento, o espaço e a estrutura para os pets também podem fazer diferença.\n\n' +
+          'Você procura um condomínio com espaço pet ou áreas para seu animal de estimação?\n\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 30,
-        titulo: '💬 Uma pergunta rápida sobre o seu futuro apê!',
-        mensagem: 'tudo ótimo por aí?\nSou o Adriano Abrantes, da Conx!\n\n' +
-          'Estou separando as melhores oportunidades de apartamentos em São Paulo e lembrei de você!\n\n' +
-          'Se você pudesse escolher hoje, em qual região de SP pegaria as chaves do seu apê?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
-      },
-      {
-        id: 31,
-        titulo: '🎉 Entrada parcelada durante as obras!',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, consultor imobiliário da Conx!\n\n' +
-          'Sabia que dá para conquistar seu apê na planta parcelando a entrada direto com a construtora enquanto o prédio sobe? É uma facilidade incrível para organizar seu orçamento sem aperto!\n\n' +
-          'Qual região de SP você gostaria de morar?\n\n' +
-          'Se não quiser receber mensagens, digite SAIR.'
-      },
-      {
-        id: 32,
-        titulo: '🏡 Varanda para curtir seus melhores momentos!',
-        mensagem: 'tudo ótimo por aí?\nAqui é o Adriano Abrantes, da Conx!\n\n' +
-          'Imagina tomar seu café da manhã ou receber amigos na varanda do seu próprio apartamento em São Paulo? Tenho opções modernas com plantas super inteligentes esperando por você!\n\n' +
-          'Qual bairro ou região faz mais sentido para a sua rotina?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
-      },
-      {
-        id: 33,
-        titulo: '💰 Subsídio do governo pode ajudar na sua compra!',
-        mensagem: 'tudo bem com você?\nAdriano Abrantes aqui, consultor imobiliário em SP!\n\n' +
-          'Dependendo da sua faixa de renda, você pode contar com descontos e taxas reduzidas pelo Minha Casa Minha Vida que deixam a parcela menor que um aluguel!\n\n' +
-          'Quer descobrir quanto você consegue de benefício e ver opções na sua região preferida?\n\n' +
+        'id': 35,
+        'titulo': '🚀 Já fez uma simulação para comprar seu apê?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Uma simulação pode ajudar você a entender seu potencial de compra e as possibilidades de financiamento.\n\n' +
+          'Você já fez alguma simulação ou gostaria de começar agora?\n\n' +
           'Digite SAIR se não quiser receber mensagens.'
       },
       {
-        id: 34,
-        titulo: '🔑 Seu pet também merece um lar novo!',
-        mensagem: 'tudo bem por aí?\nSou o Adriano Abrantes, consultor da Conx!\n\n' +
-          'Procurando um apartamento onde você e seu pet tenham conforto, segurança e até espaço pet no condomínio? Tenho empreendimentos incríveis em várias regiões de SP!\n\n' +
-          'Em qual região você gostaria de morar?\n\n' +
-          'Se preferir não receber mensagens, digite SAIR.'
-      },
-      {
-        id: 35,
-        titulo: '🚀 Que tal sair do planejamento e simular hoje?',
-        mensagem: 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor imobiliário da Conx!\n\n' +
-          'Às vezes a gente acha que falta muito para comprar um apê, mas uma simulação rápida já mostra que o sonho está totalmente ao alcance!\n\n' +
-          'Qual região de São Paulo você tem interesse em conhecer?\n\n' +
-          'Para sair da lista, digite SAIR.'
-      },
-      {
-        id: 36,
-        titulo: '🏢 Trabalha home office? Olha essa ideia!',
-        mensagem: 'tudo ótimo com você?\nSou o Adriano Abrantes, consultor imobiliário em SP!\n\n' +
-          'Morar em um condomínio com coworking equipado e internet nas áreas comuns transforma a rotina de quem trabalha de casa — e você ainda economiza com deslocamento!\n\n' +
-          'Qual região de SP seria ideal para você?\n\n' +
+        'id': 36,
+        'titulo': '💼 Trabalha em home office?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, consultor da Conx.\n\n' +
+          'Se você trabalha de casa, ter espaços como coworking e áreas de convivência pode ser um diferencial interessante.\n\n' +
+          'Esse tipo de estrutura é importante na escolha do seu apartamento?\n\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 37,
-        titulo: '🌟 Últimas unidades com condições de lançamento!',
-        mensagem: 'tudo bem por aí?\nAdriano Abrantes aqui, da Conx!\n\n' +
-          'Quando um empreendimento está na fase de lançamento, você garante os melhores preços e escolhe as melhores plantas antes de todo mundo!\n\n' +
-          'Qual região de São Paulo você quer acompanhar de perto?\n\n' +
+        'id': 37,
+        'titulo': '🌟 Quer conhecer os novos lançamentos em SP?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, da Conx.\n\n' +
+          'Estou acompanhando novos empreendimentos e lançamentos de apartamentos em São Paulo.\n\n' +
+          'Você gostaria de receber opções na região que procura?\n\n' +
+          'Digite SAIR para não receber mais mensagens.'
+      },
+      {
+        'id': 38,
+        'titulo': '🏠 Já imaginou ter um espaço do seu jeito?',
+        'mensagem': 'tudo bem com você?\nAqui é o Adriano, da Conx.\n\n' +
+          'Ter seu próprio apartamento é uma conquista que permite construir um espaço com a sua personalidade.\n\n' +
+          'Você está planejando comprar seu primeiro imóvel?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 39,
+        'titulo': '📍 O que precisa ter perto do seu próximo apê?',
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, consultor da Conx.\n\n' +
+          'Uma boa localização pode facilitar muito a rotina.\n\n' +
+          'Para você, o que é mais importante: metrô, mercados, parques ou acesso às principais avenidas?\n\n' +
           'Digite SAIR se não quiser receber mensagens.'
       },
       {
-        id: 38,
-        titulo: '🎊 Independência tem endereço certo!',
-        mensagem: 'tudo bem com você?\nSou o Adriano Abrantes, consultor da Conx!\n\n' +
-          'Ter um cantinho com a sua cara, decorar cada detalhe do seu jeito e construir seu próprio patrimônio é uma sensação sem igual!\n\n' +
-          'Qual região de SP combina mais com essa nova fase da sua vida?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
-      },
-      {
-        id: 39,
-        titulo: '📍 Perto de parques, mercados e tudo que importa!',
-        mensagem: 'tudo bem por aí?\nAqui é o Adriano Abrantes, consultor imobiliário em SP!\n\n' +
-          'Fazer tudo a pé no fim de semana, ter comércio variado na porta e acesso rápido às principais avenidas muda completamente sua qualidade de vida!\n\n' +
-          'Qual bairro de SP você sonha em morar?\n\n' +
+        'id': 40,
+        'titulo': '🎁 Posso selecionar 3 apartamentos para você?',
+        'mensagem': 'tudo bem com você?\nAdriano, da Conx, aqui.\n\n' +
+          'Posso selecionar 3 opções de apartamentos de acordo com suas preferências, ' +
+          'sem te enviar uma lista enorme de empreendimentos.\n\n' +
+          'Você prefere começar pela região onde quer morar?\n\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
       {
-        id: 40,
-        titulo: '🎁 Posso separar 3 opções sob medida para você?',
-        mensagem: 'tudo ótimo por aí?\nSou o Adriano Abrantes, consultor imobiliário da Conx!\n\n' +
-          'Sem enxurrada de mensagens — me diz apenas a região que você procura e eu seleciono 3 oportunidades que realmente valem a pena conhecer!\n\n' +
-          'Qual região de SP você prefere?\n\n' +
-          'Para não receber mais mensagens, digite SAIR.'
+        'id': 41,
+        'titulo': '🎊 Como está seu plano de comprar um apartamento?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes, da Conx, aqui.\n\n' +
+          'Há algum tempo conversamos sobre sua busca por um apartamento e ' +
+          'gostaria de saber se você já encontrou seu imóvel.\n\nAinda está procurando?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 42,
+        'titulo': '🚀 Temos novidades desde nossa última conversa!',
+        'mensagem': 'tudo bem com você?\nAdriano, da Conx, aqui.\n\nDesde nosso último contato, ' +
+          'surgiram novas opções de apartamentos em São Paulo.\n\nVocê ainda tem interesse em ' +
+          'conhecer oportunidades para comprar seu imóvel?\n\nDigite SAIR se não quiser receber mensagens.'
+      },
+      {
+        'id': 43,
+        'titulo': '🔑 Será que agora é um bom momento para comprar?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, consultor da Conx.\n\n' +
+          'Passando para saber como estão seus planos de comprar um apartamento.\n\n' +
+          'Você pretende retomar essa busca ou deixou o projeto para outro momento?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 44,
+        'titulo': '🌟 Novos empreendimentos para conhecer!',
+        'mensagem': 'Oi! Aqui é o Adriano, da Conx.\n\nQuero te atualizar sobre novas ' +
+          'opções de apartamentos em São Paulo que surgiram desde nosso último contato.\n\n' +
+          'Você ainda procura imóvel em alguma região específica?\n\nDigite SAIR para não receber mais mensagens.'
+      },
+      {
+        'id': 45,
+        'titulo': '🏡 Já encontrou seu novo apartamento?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, da Conx.\n\n' +
+          'Lembrei do seu interesse em apartamentos e gostaria de saber: você já conquistou ' +
+          'seu imóvel ou continua procurando?\n\nSe ainda estiver buscando, posso te ajudar!\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 46,
+        'titulo': '💰 Quer atualizar sua simulação de financiamento?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, consultor imobiliário da Conx.\n\nSe você já fez uma simulação ' +
+          'anteriormente, podemos verificar as condições atuais e entender se ' +
+          'existem novas possibilidades para seu perfil.\n\nGostaria de atualizar sua simulação?\n\n' +
+          'Digite SAIR se não quiser receber mensagens.'
+      },
+      {
+        'id': 47,
+        'titulo': '✨ Que tal conhecer outras opções de apartamentos?',
+        'mensagem': 'tudo bem com você?\nAdriano Abrantes aqui, da Conx.\n\n' +
+          'Talvez as opções que vimos anteriormente não fossem exatamente o que você procurava.\n\n' +
+          'Gostaria de conhecer outros apartamentos que possam combinar melhor com seu perfil?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 48,
+        'titulo': '🎯 Como anda seu projeto de sair do aluguel?',
+        'mensagem': 'tudo bem com você?\n\nTudo bem? Aqui é o Adriano, da Conx.\n\n' +
+          'Passando para saber se você ainda pensa em sair do aluguel e conquistar seu apartamento próprio.\n\n' +
+          'Esse projeto continua nos seus planos?\n\nDigite SAIR se não quiser receber mensagens.'
+      },
+      {
+        'id': 49,
+        'titulo': '🎁 Surgiram novas possibilidades para comprar seu apê!',
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, consultor da Conx.\n\n' +
+          'Como você já demonstrou interesse em apartamentos anteriormente, gostaria de saber se ' +
+          'ainda está avaliando uma compra.\n\nPosso te apresentar algumas opções atualizadas?\n\n' +
+          'Se não quiser receber mensagens, digite SAIR.'
+      },
+      {
+        'id': 50,
+        'titulo': '💬 Posso continuar te ajudando na busca pelo seu apê?',
+        'mensagem': 'tudo bem com você?\nSou Adriano, da Conx, aqui.\n\nFaz algum tempo que não ' +
+          'conversamos e gostaria de respeitar seu momento.\n\nVocê ainda tem interesse em receber ' +
+          'opções de apartamentos em São Paulo?\n\nSe não quiser receber mensagens, digite SAIR.'
       }
     ]
   );
