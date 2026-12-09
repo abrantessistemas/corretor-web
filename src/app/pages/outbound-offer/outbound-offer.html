@@ -107,6 +107,10 @@
                         (click)="avancarUm()" matTooltip="Avançar próximo contato">
                         <mat-icon>skip_next</mat-icon>
                     </button>
+                    <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-next"
+                        (click)="pularTodos()" matTooltip="Avançar todos contato">
+                        <mat-icon>fast_forward</mat-icon>
+                    </button>
                 </div>
             </div>
             }
@@ -158,6 +162,29 @@
                     <span>{{ selectedFile()?.name }} ({{ ((selectedFile()?.size || 0) / 1024).toFixed(1) }} KB)</span>
                 </div>
                 }
+            </div>
+
+            <div class="paste-contacts-container">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Colar Contatos (Nome, Telefone)</mat-label>
+                    <textarea matInput [formControl]="contatosColados" rows="5"></textarea>
+                </mat-form-field>
+
+                <div class="paste-actions">
+                    <button mat-flat-button color="primary" class="upload-btn"
+                        [disabled]="carregandoArquivo() || !contatosColados.value.trim()"
+                        (click)="carregarContatosColados()">
+                        @if (carregandoArquivo()) {
+                        <mat-spinner diameter="20" class="spinner-btn"></mat-spinner>
+                        <span>Processando contatos...</span>
+                        } @else {
+                        <span>
+                            <mat-icon>playlist_add</mat-icon>
+                            Carregar Contatos Colados
+                        </span>
+                        }
+                    </button>
+                </div>
             </div>
         </div>
     </mat-expansion-panel>
@@ -273,7 +300,7 @@
                     <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
                         <div class="empty-state">
                             <mat-icon>folder_open</mat-icon>
-                            <p>Nenhum lead encontrado. Carregue um arquivo de contatos CSV para iniciar.</p>
+                            <p>Nenhum lead encontrado. Carregue um arquivo CSV ou cole os contatos para iniciar.</p>
                         </div>
                     </td>
                 </tr>

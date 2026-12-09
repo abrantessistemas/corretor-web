@@ -114,6 +114,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   readonly colunaContato = new FormControl<number>(2, { nonNullable: true });
   readonly nomeMensagem = new FormControl<string>('', { nonNullable: true });
   readonly nomeEmpresaMensagem = new FormControl<string>('', { nonNullable: true });
+  readonly contatosColados = new FormControl<string>('', { nonNullable: true });
 
   readonly periodo = new FormControl<string>('Bom dia', { nonNullable: true });
 
@@ -159,6 +160,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       this.colunaContato.valueChanges,
       this.nomeMensagem.valueChanges,
       this.nomeEmpresaMensagem.valueChanges,
+      this.contatosColados.valueChanges,
       this.periodo.valueChanges
     );
 
@@ -196,6 +198,14 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  async carregarContatosColados(): Promise<void> {
+    const conteudo = this.contatosColados.value?.trim();
+    if (!conteudo) return;
+
+    this.selectedFile.set(null);
+    await this.aplicarTextoLeads(conteudo, 0, 1);
+  }
+
   private processarArquivo(file: File): void {
     this.tando.set(0);
     this.ultimoContato.set('');
@@ -207,20 +217,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       try {
         const conteudo = e.target?.result as string;
         if (conteudo) {
-          const novosLeads = await this.converterTextoParaLeads(conteudo);
-          this.dataSource.data = novosLeads;
-          this.de.set(novosLeads.length);
-
-          if (this.paginator) {
-            this.paginator.firstPage();
-            this.paginacaoSalva.pageIndex = 0;
-          }
-
-          if (this.exibirQrCode()) {
-            await this.atualizarQrCodesVisiveis();
-          }
-
-          this.salvarEstadoLocalStorage();
+          await this.aplicarTextoLeads(conteudo);
         }
       } catch (error) {
         console.error('Erro ao processar o arquivo:', error);
@@ -237,15 +234,50 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     reader.readAsText(file, 'UTF-8');
   }
 
-  private async converterTextoParaLeads(texto: string): Promise<Lead[]> {
+  private async aplicarTextoLeads(
+    conteudo: string,
+    idxNomeOverride?: number,
+    idxContatoOverride?: number
+  ): Promise<void> {
+    this.tando.set(0);
+    this.ultimoContato.set('');
+    this.carregandoArquivo.set(true);
+
+    try {
+      const novosLeads = await this.converterTextoParaLeads(conteudo, idxNomeOverride, idxContatoOverride);
+      this.dataSource.data = novosLeads;
+      this.de.set(novosLeads.length);
+
+      if (this.paginator) {
+        this.paginator.firstPage();
+        this.paginacaoSalva.pageIndex = 0;
+      }
+
+      if (this.exibirQrCode()) {
+        await this.atualizarQrCodesVisiveis();
+      }
+
+      this.salvarEstadoLocalStorage();
+    } catch (error) {
+      console.error('Erro ao processar os contatos:', error);
+    } finally {
+      this.carregandoArquivo.set(false);
+    }
+  }
+
+  private async converterTextoParaLeads(
+    texto: string,
+    idxNomeOverride?: number,
+    idxContatoOverride?: number
+  ): Promise<Lead[]> {
     const linhasBrutas = texto.split(/\r\n|\n|\r/);
     if (linhasBrutas.length === 0) return [];
 
     const primeiraLinhaValida = linhasBrutas.find(l => l.trim().length > 0) || '';
     const separador = primeiraLinhaValida.includes(';') ? ';' : ',';
 
-    const idxNome = (this.colunaNome.value ?? 1) - 1;
-    const idxContato = (this.colunaContato.value ?? 2) - 1;
+    const idxNome = idxNomeOverride ?? (this.colunaNome.value ?? 1) - 1;
+    const idxContato = idxContatoOverride ?? (this.colunaContato.value ?? 2) - 1;
 
     const leads: Lead[] = [];
     let leadId = 1;
@@ -441,6 +473,14 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  pularTodos(): void {
+    this.stop();
+    this.dataSource.data.forEach(l => (l.enviado = true));
+    this.dataSource.data = [...this.dataSource.data];
+    this.tando.set(this.dataSource.data.length);
+    this.salvarEstadoLocalStorage();
+  }
+
   async toggleQrCode() {
     this.exibirQrCode.update(v => !v);
     if (this.exibirQrCode()) {
@@ -496,6 +536,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       nomeMensagem: this.nomeMensagem.value,
       nomeEmpresaMensagem: this.nomeEmpresaMensagem.value,
       colunaContato: this.colunaContato.value,
+      contatosColados: this.contatosColados.value,
       mensagemList: this.mensagemList(),
       periodo: this.periodo.value,
       paginacao: this.paginacaoSalva,
@@ -527,6 +568,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       if (estado.nomeMensagem !== undefined) this.nomeMensagem.setValue(estado.nomeMensagem, { emitEvent: false });
       if (estado.nomeEmpresaMensagem !== undefined) this.nomeEmpresaMensagem.setValue(estado.nomeEmpresaMensagem, { emitEvent: false });
       if (estado.colunaContato !== undefined) this.colunaContato.setValue(estado.colunaContato, { emitEvent: false });
+      if (estado.contatosColados !== undefined) this.contatosColados.setValue(estado.contatosColados, { emitEvent: false });
       if (estado.periodo !== undefined) this.periodo.setValue(estado.periodo, { emitEvent: false });
       if (estado.mensagemList) this.mensagemList.set(estado.mensagemList);
       if (estado.paginacao) this.paginacaoSalva = estado.paginacao;
@@ -545,6 +587,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     localStorage.removeItem(this.STORAGE_ESTADO_KEY);
     this.dataSource.data = [];
     this.selectedFile.set(null);
+    this.contatosColados.setValue('', { emitEvent: false });
     this.tando.set(0);
     this.ligacao.set(0);
     this.de.set(0);
