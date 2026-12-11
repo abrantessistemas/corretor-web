@@ -203,11 +203,19 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     if (!conteudo) return;
 
     this.selectedFile.set(null);
+    this.ligacao.set(0);
+    this.tando.set(0);
     await this.aplicarTextoLeads(conteudo, 0, 1);
+  }
+
+  limparContatosColados(): void {
+    this.contatosColados.setValue('', { emitEvent: false });
+    this.salvarEstadoLocalStorage();
   }
 
   private processarArquivo(file: File): void {
     this.tando.set(0);
+    this.ligacao.set(0);
     this.ultimoContato.set('');
     this.carregandoArquivo.set(true);
 
@@ -240,6 +248,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     idxContatoOverride?: number
   ): Promise<void> {
     this.tando.set(0);
+    this.ligacao.set(0);
     this.ultimoContato.set('');
     this.carregandoArquivo.set(true);
 

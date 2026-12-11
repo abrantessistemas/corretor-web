@@ -171,40 +171,6 @@
   }
 }
 
-/* Upload de Arquivos Customizado e Colagem de Contatos */
-.file-upload-container {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-
-  .upload-btn {
-    border-radius: 10px;
-    padding: 0 24px;
-    height: 44px;
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-
-  .spinner-btn {
-    display: inline-block;
-    margin-right: 8px;
-  }
-
-  .file-info-chip {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #f1f5f9;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #334155;
-    font-weight: 500;
-  }
-}
-
 .paste-contacts-container {
   display: flex;
   flex-direction: column;

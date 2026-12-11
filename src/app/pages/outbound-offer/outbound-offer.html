@@ -139,31 +139,6 @@
                     placeholder="Escreva sua mensagem personalizada..."></textarea>
             </mat-form-field>
 
-            <div class="file-upload-container">
-                <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv, .xlsx, .txt"
-                    style="display: none" />
-
-                <button mat-flat-button color="primary" class="upload-btn" [disabled]="carregandoArquivo()"
-                    (click)="fileInput.click()">
-                    @if (carregandoArquivo()) {
-                    <mat-spinner diameter="20" class="spinner-btn"></mat-spinner>
-                    <span>Processando arquivo...</span>
-                    } @else {
-                    <span>
-                        <mat-icon>upload_file</mat-icon>
-                        Carregar Arquivo (.csv)
-                    </span>
-                    }
-                </button>
-
-                @if (selectedFile()) {
-                <div class="file-info-chip">
-                    <mat-icon color="accent">description</mat-icon>
-                    <span>{{ selectedFile()?.name }} ({{ ((selectedFile()?.size || 0) / 1024).toFixed(1) }} KB)</span>
-                </div>
-                }
-            </div>
-
             <div class="paste-contacts-container">
                 <mat-form-field appearance="outline" class="full-width">
                     <mat-label>Colar Contatos (Nome, Telefone)</mat-label>
@@ -171,6 +146,30 @@
                 </mat-form-field>
 
                 <div class="paste-actions">
+                    <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv, .xlsx, .txt"
+                        style="display: none" />
+
+                    <button mat-flat-button color="primary" class="upload-btn" [disabled]="carregandoArquivo()"
+                        (click)="fileInput.click()">
+                        @if (carregandoArquivo()) {
+                        <mat-spinner diameter="20" class="spinner-btn"></mat-spinner>
+                        <span>Processando arquivo...</span>
+                        } @else {
+                        <span>
+                            <mat-icon>upload_file</mat-icon>
+                            Carregar Arquivo (.csv)
+                        </span>
+                        }
+                    </button>
+
+                    @if (selectedFile()) {
+                    <div class="file-info-chip">
+                        <mat-icon color="accent">description</mat-icon>
+                        <span>{{ selectedFile()?.name }} ({{ ((selectedFile()?.size || 0) / 1024).toFixed(1) }}
+                            KB)</span>
+                    </div>
+                    }
+
                     <button mat-flat-button color="primary" class="upload-btn"
                         [disabled]="carregandoArquivo() || !contatosColados.value.trim()"
                         (click)="carregarContatosColados()">
@@ -183,6 +182,12 @@
                             Carregar Contatos Colados
                         </span>
                         }
+                    </button>
+
+                    <button mat-stroked-button color="warn" class="upload-btn"
+                        [disabled]="carregandoArquivo() || !contatosColados.value" (click)="limparContatosColados()">
+                        <mat-icon>clear</mat-icon>
+                        Limpar
                     </button>
                 </div>
             </div>
