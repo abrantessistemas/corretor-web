@@ -46,3 +46,4 @@ Thumbs.db
 #Angular
 package-lock.json
 vercel.json
+angular.json
