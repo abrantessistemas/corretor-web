@@ -29,7 +29,7 @@
                 }
                 <mat-panel-description class="panel-metrics-desc">
                     <div class="metrics-badges">
-                        @if(isMobile() && ultimoContato().length > 0){
+                        @if(isMobile()){
                         <span class="badge-item"><mat-icon inline>phone</mat-icon> {{ ligacao() }}</span>
                         }
                         <span class="badge-item"><mat-icon inline>message</mat-icon> {{ tando() }}</span>
@@ -278,8 +278,8 @@
                                 [value]="element.cor || 'cinza'"
                                 (selectionChange)="selecionarCor(element, $event.value)"
                                 [attr.aria-label]="'Cor selecionada: ' + (element.cor || 'cinza')">
-                                <mat-select-trigger >
-                                    <span  class="color-circle" [style.background-color]="getCorHex(element.cor)"></span>
+                                <mat-select-trigger>
+                                    <span class="color-circle" [style.background-color]="getCorHex(element.cor)"></span>
                                 </mat-select-trigger>
                                 @for (cor of colorOptions; track cor) {
                                 <mat-option [value]="cor" [attr.aria-label]="cor" class="color-circle-option">
@@ -289,8 +289,8 @@
                             </mat-select>
 
                             <button mat-icon-button class="phone-button" [disabled]="!element.telefone"
-                                (click)="ligarAgora(element)" [matBadge]="element.ligacoesCount"
-                                matTooltip="Ligar para o contato">
+                                (click)="ligarAgora(element)" [matBadge]="element.ligacoesCount || 0"
+                                [matBadgeHidden]="!element.ligacoesCount" matTooltip="Ligar para o contato">
                                 <mat-icon>call</mat-icon>
                             </button>
                             }

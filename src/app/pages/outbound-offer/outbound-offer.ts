@@ -399,17 +399,19 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   ligarAgora(lead: Lead): void {
     if (!lead.telefone) return;
 
-    const numeroLimpo = lead.telefone.startsWith('55') ? lead.telefone.substring(2) : lead.telefone;
-    window.location.href = `tel:0${numeroLimpo}`;
-
-    // Incrementa de forma isolada apenas no lead clicado
+    // Incrementa e salva antes de disparar o link tel: para evitar interrupção no mobile
     lead.ligacoesCount = (lead.ligacoesCount || 0) + 1;
     lead.ligacaoRealizada = true;
-    this.ligacao.set(this.ligacao() + 1);
+    this.ligacao.update(v => v + 1);
+    this.ultimoContato.set(lead.nome);
 
-    // Força atualização da tabela para refletir o badge de forma independente
+    // Força atualização da tabela com OnPush e persiste no localStorage
     this.dataSource.data = [...this.dataSource.data];
+    this.cdr.markForCheck();
     this.salvarEstadoLocalStorage();
+
+    const numeroLimpo = lead.telefone.startsWith('55') ? lead.telefone.substring(2) : lead.telefone;
+    window.location.href = `tel:0${numeroLimpo}`;
   }
 
   async play(): Promise<void> {
