@@ -274,18 +274,26 @@
                             }
 
                             @if(isMobile()) {
+                            <mat-select class="color-circle-select" panelClass="color-circle-panel"
+                                [value]="element.cor || 'cinza'"
+                                (selectionChange)="selecionarCor(element, $event.value)"
+                                [attr.aria-label]="'Cor selecionada: ' + (element.cor || 'cinza')">
+                                <mat-select-trigger >
+                                    <span  class="color-circle" [style.background-color]="getCorHex(element.cor)"></span>
+                                </mat-select-trigger>
+                                @for (cor of colorOptions; track cor) {
+                                <mat-option [value]="cor" [attr.aria-label]="cor" class="color-circle-option">
+                                    <span class="color-circle" [style.background-color]="getCorHex(cor)"></span>
+                                </mat-option>
+                                }
+                            </mat-select>
+
                             <button mat-icon-button class="phone-button" [disabled]="!element.telefone"
                                 (click)="ligarAgora(element)" [matBadge]="element.ligacoesCount"
                                 matTooltip="Ligar para o contato">
                                 <mat-icon>call</mat-icon>
                             </button>
                             }
-
-                            <button mat-mini-fab color="accent" class="skip-action-btn" [disabled]="element.enviado"
-                                (click)="pularContato()" matTooltip="Pular este contato">
-                                <mat-icon>skip_next</mat-icon>
-                            </button>
-
                         </div>
                         }
                         }

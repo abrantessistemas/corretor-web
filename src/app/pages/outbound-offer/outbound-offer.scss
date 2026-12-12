@@ -64,7 +64,8 @@
       align-items: center;
       justify-content: center;
     }
-    .iconSetting{
+
+    .iconSetting {
       color: var(--primary-color, #0f172a);
       font-size: 1.6rem;
     }
@@ -360,6 +361,48 @@
     background-color: #3b82f6 !important;
     color: #ffffff !important;
   }
+
+  .color-circle-select {
+    width: 40px !important;
+    height: 40px;
+    padding: 4px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+
+    ::ng-deep .mat-mdc-select-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    ::ng-deep .mat-mdc-select-value {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      max-width: none;
+    }
+
+    ::ng-deep .mat-mdc-select-arrow-wrapper {
+      display: none;
+    }
+  }
+
+  .color-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: block;
+  }
 }
 
 /* Ajustes Responsivos Finos para Celulares */
@@ -379,5 +422,39 @@
 
   .custom-accordion .panel-metrics-desc {
     display: none; // Oculta métricas detalhadas em telas muito pequenas para poupar espaço
+  }
+}
+
+
+::ng-deep .color-circle-panel {
+  min-width: 48px !important;
+  width: 48px !important;
+  border-radius: 9999px !important;
+  padding: 4px 0 !important;
+
+  .mat-mdc-option {
+    min-height: 40px !important;
+    padding: 4px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .mdc-list-item__primary-text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mat-pseudo-checkbox {
+      display: none !important;
+    }
+  }
+
+  .color-circle {
+    margin-left: 5px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: block;
   }
 }

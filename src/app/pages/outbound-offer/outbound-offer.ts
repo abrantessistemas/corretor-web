@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   inject,
   OnDestroy,
@@ -38,7 +39,10 @@ export interface Lead {
   enviado?: boolean;
   ligacaoRealizada?: boolean;
   ligacoesCount?: number;
+  cor?: LeadCor;
 }
+
+export type LeadCor = 'cinza' | 'verde' | 'amarelo' | 'vermelho';
 
 export interface ColumnConfig {
   key: keyof Lead | 'acoes';
@@ -75,6 +79,7 @@ interface EstadoPaginacao {
 })
 export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly propertyService = inject(PropertyService);
   private readonly destroy$ = new Subject<void>();
 
@@ -313,7 +318,8 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
           telefone,
           enviado: false,
           ligacoesCount: 0,
-          ligacaoRealizada: false
+          ligacaoRealizada: false,
+          cor: 'cinza'
         });
         leadId++;
       }
@@ -472,6 +478,28 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  colorOptions: LeadCor[] = ['cinza', 'verde', 'amarelo', 'vermelho'];
+
+  selecionarCor(lead: Lead, cor: LeadCor): void {
+    lead.cor = cor;
+    this.dataSource.data = [...this.dataSource.data];
+    this.cdr.markForCheck();
+    this.salvarEstadoLocalStorage();
+  }
+
+  getCorHex(cor?: LeadCor): string {
+    switch (cor) {
+      case 'verde':
+        return '#22C55E';
+      case 'amarelo':
+        return '#EAB308';
+      case 'vermelho':
+        return '#EF4444';
+      default:
+        return '#94A3B8';
+    }
+  }
+
   pularContato(): void {
     const proximoLead = this.dataSource.data.find(l => !l.enviado && this.limparTelefone(l.telefone).length > 0);
     if (proximoLead) {
@@ -528,13 +556,14 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private salvarEstadoLocalStorage(): void {
-    const leadsSanitizados = this.dataSource.data.map(({ id, nome, telefone, enviado, ligacaoRealizada, ligacoesCount }) => ({
+    const leadsSanitizados = this.dataSource.data.map(({ id, nome, telefone, enviado, ligacaoRealizada, ligacoesCount, cor }) => ({
       id,
       nome,
       telefone,
       enviado,
       ligacaoRealizada,
-      ligacoesCount: ligacoesCount || 0
+      ligacoesCount: ligacoesCount || 0,
+      cor: cor || 'cinza'
     }));
 
     const estado = {
@@ -570,7 +599,12 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
 
     try {
       const estado = JSON.parse(dadosSalvos);
-      if (estado.leads) this.dataSource.data = estado.leads;
+      if (estado.leads) {
+        this.dataSource.data = estado.leads.map((lead: Lead) => ({
+          ...lead,
+          cor: lead.cor || 'cinza'
+        }));
+      }
       if (estado.mensagem) this.mensagem.setValue(estado.mensagem, { emitEvent: false });
       if (estado.intervalo) this.intervalo.setValue(estado.intervalo, { emitEvent: false });
       if (estado.colunaNome !== undefined) this.colunaNome.setValue(estado.colunaNome, { emitEvent: false });
