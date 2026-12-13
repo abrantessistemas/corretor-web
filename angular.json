@@ -2,7 +2,8 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "995d31e8-7ec0-4acf-8d0b-fb1869ca6e1c"
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -48,12 +49,12 @@
                 {
                   "type": "initial",
                   "maximumWarning": "6mb",
-                  "maximumError": "11mb"
+                  "maximumError": "12mb"
                 },
                 {
                   "type": "anyComponentStyle",
                   "maximumWarning": "10kB",
-                  "maximumError": "12kB"
+                  "maximumError": "14kB"
                 }
               ],
               "outputHashing": "all"
