@@ -581,3 +581,194 @@
     display: block;
   }
 }
+
+/* Resumo de cores no cabeçalho e ações de histórico */
+.color-summary-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+
+  .summary-dot-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #334155;
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+  }
+}
+
+.file-history-item.clickable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: #94a3b8;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+
+  .file-history-name {
+    justify-content: space-between;
+
+    .history-delete-btn {
+      width: 26px;
+      height: 26px;
+      line-height: 26px;
+      margin-left: auto;
+      color: #94a3b8;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+}
+
+/* Barra de Busca, Filtros, Fila e Exportação */
+.contacts-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+
+  .toolbar-search-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    .search-field {
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  }
+
+  .toolbar-filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .color-filter-group,
+  .status-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .filter-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+  }
+}
+
+/* Anotações Rápidas por Contato */
+.lead-note-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.inline-note-editor {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px;
+
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    .quick-tag-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 9999px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      color: #334155;
+      cursor: pointer;
+
+      &:hover {
+        background: #e2e8f0;
+      }
+    }
+  }
+
+  .note-input-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    .note-input {
+      flex: 1;
+      min-width: 120px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      outline: none;
+
+      &:focus {
+        border-color: #0f172a;
+      }
+    }
+  }
+}
+
+.note-action-btn {
+  color: #475569;
+}

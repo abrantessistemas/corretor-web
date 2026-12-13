@@ -34,6 +34,18 @@
                         }
                         <span class="badge-item"><mat-icon inline>message</mat-icon> {{ tando() }}</span>
                         <span class="badge-item total-badge">Total: {{ de() }}</span>
+                        @if(!isMobile()) {
+                        <span class="color-summary-pills" aria-label="Resumo por cor">
+                            <span class="summary-dot-pill"><i class="dot" style="background:#94A3B8"></i>{{
+                                contagemCores().cinza }}</span>
+                            <span class="summary-dot-pill"><i class="dot" style="background:#22C55E"></i>{{
+                                contagemCores().verde }}</span>
+                            <span class="summary-dot-pill"><i class="dot" style="background:#EAB308"></i>{{
+                                contagemCores().amarelo }}</span>
+                            <span class="summary-dot-pill"><i class="dot" style="background:#EF4444"></i>{{
+                                contagemCores().vermelho }}</span>
+                        </span>
+                        }
                     </div>
                 </mat-panel-description>
             </mat-panel-title>
@@ -193,10 +205,15 @@
 
                 <div class="file-history-list">
                     @for (item of historicoArquivos(); track $index) {
-                    <div class="file-history-item">
+                    <div class="file-history-item clickable" (click)="restaurarHistorico(item)"
+                        matTooltip="Clique para recarregar esta lista">
                         <div class="file-history-name">
                             <mat-icon color="primary">description</mat-icon>
                             <span [matTooltip]="item.nome">{{ item.nome }}</span>
+                            <button mat-icon-button type="button" class="history-delete-btn"
+                                (click)="removerHistorico($index, $event)" matTooltip="Remover do histórico">
+                                <mat-icon>close</mat-icon>
+                            </button>
                         </div>
                         <div class="file-history-meta">
                             <span class="meta-badge">
@@ -231,6 +248,62 @@
                 @if(!isMobile()) {<span>Contatos</span>}
             </mat-panel-title>
         </mat-expansion-panel-header>
+
+        <div class="contacts-toolbar">
+            <div class="toolbar-search-row">
+                <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+                    <mat-icon matPrefix>search</mat-icon>
+                    <input matInput [value]="filtroBusca()" (input)="onBuscaChange($any($event.target).value)"
+                        placeholder="Buscar nome, telefone ou nota..." />
+                    @if (filtroBusca()) {
+                    <button matSuffix mat-icon-button type="button" (click)="onBuscaChange('')"
+                        aria-label="Limpar busca">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                    }
+                </mat-form-field>
+
+                <div class="toolbar-actions">
+                    <button mat-flat-button color="primary" type="button" class="next-queue-btn"
+                        [disabled]="dataSource.filteredData.length === 0" (click)="chamarProximo()"
+                        matTooltip="Atalho: Alt + N">
+                        <mat-icon>send</mat-icon>
+                        <span>Chamar Próximo</span>
+                    </button>
+
+                    <button mat-stroked-button type="button" class="export-csv-btn"
+                        [disabled]="dataSource.data.length === 0" (click)="exportarCsv()">
+                        <mat-icon>download</mat-icon>
+                        <span>Exportar CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar-filters-row">
+                <div class="color-filter-group" role="group" aria-label="Filtrar por cor">
+                    <button type="button" class="filter-pill" [class.active]="filtroCor() === 'todas'"
+                        (click)="selecionarFiltroCor('todas')">
+                        Todas ({{ de() }})
+                    </button>
+                    @for (cor of colorOptions; track cor) {
+                    <button type="button" class="filter-pill color-pill" [class.active]="filtroCor() === cor"
+                        (click)="selecionarFiltroCor(cor)" [attr.aria-label]="'Filtrar ' + cor">
+                        <span class="filter-dot" [style.background-color]="getCorHex(cor)"></span>
+                        <span>{{ contagemCores()[cor] }}</span>
+                    </button>
+                    }
+                </div>
+
+                <div class="status-filter-group" role="group" aria-label="Filtrar por status">
+                    <button type="button" class="filter-pill" [class.active]="filtroStatus() === 'todos'"
+                        (click)="selecionarFiltroStatus('todos')">Todos</button>
+                    <button type="button" class="filter-pill" [class.active]="filtroStatus() === 'pendentes'"
+                        (click)="selecionarFiltroStatus('pendentes')">Pendentes</button>
+                    <button type="button" class="filter-pill" [class.active]="filtroStatus() === 'contatados'"
+                        (click)="selecionarFiltroStatus('contatados')">Contatados</button>
+                </div>
+            </div>
+        </div>
 
         <div class="table-responsive-wrapper">
             @if (carregandoArquivo()) {
@@ -271,6 +344,28 @@
                                 @if (element.enviado) {
                                 <span class="status-badge">Contato Realizado</span>
                                 }
+                                @if (element.observacao) {
+                                <span class="lead-note-badge">{{ element.observacao }}</span>
+                                }
+                                @if (editingNoteId() === element.id) {
+                                <div class="inline-note-editor">
+                                    <div class="quick-tags">
+                                        @for (tag of tagsRapidas; track tag) {
+                                        <button type="button" class="quick-tag-btn" (click)="aplicarTagNota(tag)">{{ tag
+                                            }}</button>
+                                        }
+                                    </div>
+                                    <div class="note-input-row">
+                                        <input type="text" class="note-input" [value]="notaDraft()"
+                                            (input)="notaDraft.set($any($event.target).value)"
+                                            (keydown.enter)="salvarNota(element)" placeholder="Anotação rápida..." />
+                                        <button type="button" mat-icon-button color="primary"
+                                            (click)="salvarNota(element)" matTooltip="Salvar anotação">
+                                            <mat-icon>check</mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+                                }
                             </div>
                             }
                             @if (exibirQrCode()) {
@@ -288,19 +383,6 @@
                         @case ('acoes') {
                         @if (!exibirQrCode()) {
                         <div class="action-buttons">
-                            @if(!isMobile()){
-                            <button mat-mini-fab class="whatsapp-action-btn" [disabled]="element.enviado"
-                                (click)="chamarAgora(element, false)"
-                                [matTooltip]="element.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
-                                @if (element.enviado) {
-                                <mat-icon>check</mat-icon>
-                                } @else {
-                                <i class="fa fa-whatsapp"></i>
-                                }
-                            </button>
-                            }
-
-                            @if(isMobile()) {
                             <mat-select class="color-circle-select" panelClass="color-circle-panel"
                                 [value]="element.cor || 'cinza'"
                                 (selectionChange)="selecionarCor(element, $event.value)"
@@ -315,12 +397,28 @@
                                 }
                             </mat-select>
 
+                            @if(!isMobile()){
+                            <button mat-mini-fab class="whatsapp-action-btn" [disabled]="element.enviado"
+                                (click)="chamarAgora(element, false)"
+                                [matTooltip]="element.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
+                                @if (element.enviado) {
+                                <mat-icon>check</mat-icon>
+                                } @else {
+                                <i class="fa fa-whatsapp"></i>
+                                }
+                            </button>
+                            }
+                            @if(isMobile()){
                             <button mat-icon-button class="phone-button" [disabled]="!element.telefone"
                                 (click)="ligarAgora(element)" [matBadge]="element.ligacoesCount || 0"
                                 [matBadgeHidden]="!element.ligacoesCount" matTooltip="Ligar para o contato">
                                 <mat-icon>call</mat-icon>
                             </button>
                             }
+                            <button mat-icon-button type="button" class="note-action-btn"
+                                (click)="abrirEdicaoNota(element)" matTooltip="Anotação rápida">
+                                <mat-icon>{{ element.observacao ? 'sticky_note_2' : 'note_add' }}</mat-icon>
+                            </button>
                         </div>
                         }
                         }

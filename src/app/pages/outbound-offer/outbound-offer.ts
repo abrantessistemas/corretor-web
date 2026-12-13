@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  HostListener,
   inject,
   OnDestroy,
   OnInit,
@@ -22,6 +23,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -40,14 +42,17 @@ export interface Lead {
   ligacaoRealizada?: boolean;
   ligacoesCount?: number;
   cor?: LeadCor;
+  observacao?: string;
 }
 
 export type LeadCor = 'cinza' | 'verde' | 'amarelo' | 'vermelho';
 
 export interface ArquivoHistorico {
+  id: string;
   nome: string;
   quantidadeContatos: number;
   data: string;
+  leads?: Lead[];
 }
 
 export interface ColumnConfig {
@@ -77,7 +82,8 @@ interface EstadoPaginacao {
     MatSelectModule,
     MatProgressSpinnerModule,
     MatCheckboxModule,
-    MatBadgeModule
+    MatBadgeModule,
+    MatSnackBarModule
   ],
   templateUrl: './outbound-offer.html',
   styleUrl: './outbound-offer.scss',
@@ -86,6 +92,7 @@ interface EstadoPaginacao {
 export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly propertyService = inject(PropertyService);
   private readonly destroy$ = new Subject<void>();
 
@@ -110,6 +117,20 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   readonly ligacao = signal<number>(0);
   readonly de = signal<number>(0);
   readonly ultimoContato = signal<string>('');
+
+  // Filtros, Resumo de Cores e Edição de Nota
+  readonly filtroBusca = signal<string>('');
+  readonly filtroCor = signal<LeadCor | 'todas'>('todas');
+  readonly filtroStatus = signal<'todos' | 'pendentes' | 'contatados'>('todos');
+  readonly editingNoteId = signal<string | null>(null);
+  readonly notaDraft = signal<string>('');
+  readonly tagsRapidas = ['Não atendeu', 'Retornar depois', 'Interessado', 'Sem interesse'];
+  readonly contagemCores = signal<Record<LeadCor, number>>({
+    cinza: 0,
+    verde: 0,
+    amarelo: 0,
+    vermelho: 0
+  });
 
   readonly columns: ColumnConfig[] = [
     { key: 'nome', label: 'Nome' },
@@ -145,8 +166,10 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
         }
       });
 
+    this.configurarFiltroTabela();
     this.carregarMensagens();
     this.carregarEstadoLocalStorage();
+    this.atualizarContagemCores();
     this.observarAlteracoesFormulario();
   }
 
@@ -240,11 +263,13 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
         if (conteudo) {
           await this.aplicarTextoLeads(conteudo);
           const novoItem: ArquivoHistorico = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             nome: file.name,
             quantidadeContatos: this.dataSource.data.length,
-            data: new Date().toISOString()
+            data: new Date().toISOString(),
+            leads: this.dataSource.data.map(l => ({ ...l }))
           };
-          this.historicoArquivos.update(lista => [novoItem, ...lista]);
+          this.historicoArquivos.update(lista => [novoItem, ...lista].slice(0, 12));
           this.salvarEstadoLocalStorage();
           this.cdr.markForCheck();
         }
@@ -274,9 +299,15 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     this.carregandoArquivo.set(true);
 
     try {
-      const novosLeads = await this.converterTextoParaLeads(conteudo, idxNomeOverride, idxContatoOverride);
+      const { leads: novosLeads, semTelefone } = await this.converterTextoParaLeads(
+        conteudo,
+        idxNomeOverride,
+        idxContatoOverride
+      );
       this.dataSource.data = novosLeads;
       this.de.set(novosLeads.length);
+      this.atualizarContagemCores();
+      this.aplicarFiltros();
 
       if (this.paginator) {
         this.paginator.firstPage();
@@ -288,8 +319,11 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       }
 
       this.salvarEstadoLocalStorage();
+      const avisoSemTel = semTelefone > 0 ? ` (${semTelefone} sem telefone válido)` : '';
+      this.mostrarFeedback(`${novosLeads.length} contatos carregados${avisoSemTel}.`);
     } catch (error) {
       console.error('Erro ao processar os contatos:', error);
+      this.mostrarFeedback('Erro ao processar os contatos.');
     } finally {
       this.carregandoArquivo.set(false);
     }
@@ -299,35 +333,46 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     texto: string,
     idxNomeOverride?: number,
     idxContatoOverride?: number
-  ): Promise<Lead[]> {
+  ): Promise<{ leads: Lead[]; semTelefone: number }> {
     const linhasBrutas = texto.split(/\r\n|\n|\r/);
-    if (linhasBrutas.length === 0) return [];
+    if (linhasBrutas.length === 0) return { leads: [], semTelefone: 0 };
 
-    const primeiraLinhaValida = linhasBrutas.find(l => l.trim().length > 0) || '';
+    const primeiraLinhaIdx = linhasBrutas.findIndex(l => l.trim().length > 0);
+    if (primeiraLinhaIdx === -1) return { leads: [], semTelefone: 0 };
+
+    const primeiraLinhaValida = linhasBrutas[primeiraLinhaIdx];
     const separador = primeiraLinhaValida.includes(';') ? ';' : ',';
+    const cabecalhoCols = this.parseCSVLine(primeiraLinhaValida, separador).map(c => c.toLowerCase());
 
-    const idxNome = idxNomeOverride ?? (this.colunaNome.value ?? 1) - 1;
-    const idxContato = idxContatoOverride ?? (this.colunaContato.value ?? 2) - 1;
+    const ehCabecalho = cabecalhoCols.some(c =>
+      /^(nome|name|cliente|lead|contato|telefone|fone|celular|whatsapp|tel)$/.test(c.trim())
+    );
+
+    let idxNome = idxNomeOverride ?? (this.colunaNome.value ?? 1) - 1;
+    let idxContato = idxContatoOverride ?? (this.colunaContato.value ?? 2) - 1;
+
+    if (ehCabecalho) {
+      const detectedNome = cabecalhoCols.findIndex(c => /nome|name|cliente|lead/.test(c));
+      const detectedTel = cabecalhoCols.findIndex(c => /telefone|fone|celular|whatsapp|contato|tel/.test(c));
+      if (detectedNome !== -1) idxNome = detectedNome;
+      if (detectedTel !== -1 && detectedTel !== idxNome) idxContato = detectedTel;
+    }
 
     const leads: Lead[] = [];
+    let semTelefone = 0;
     let leadId = 1;
+    const inicio = ehCabecalho ? primeiraLinhaIdx + 1 : 0;
 
-    for (let index = 0; index < linhasBrutas.length; index++) {
+    for (let index = inicio; index < linhasBrutas.length; index++) {
       const linha = linhasBrutas[index].trim();
       if (!linha) continue;
 
       const colunas = this.parseCSVLine(linha, separador);
-      const primeiraColuna = (colunas[idxNome] || '').toLowerCase();
-      const segundaColuna = (colunas[idxContato] || '').toLowerCase();
-
-      if (index === 0 && (primeiraColuna.includes('nome') || segundaColuna.includes('contato') || segundaColuna.includes('telefone'))) {
-        continue;
-      }
-
       const nome = colunas[idxNome] ? colunas[idxNome].trim() : 'Sem Nome';
       const telefone = this.limparTelefone(colunas[idxContato] || '');
 
       if (nome !== 'Sem Nome' || telefone.length > 2) {
+        if (telefone.length <= 2) semTelefone++;
         leads.push({
           id: leadId.toString(),
           nome,
@@ -335,13 +380,14 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
           enviado: false,
           ligacoesCount: 0,
           ligacaoRealizada: false,
-          cor: 'cinza'
+          cor: 'cinza',
+          observacao: ''
         });
         leadId++;
       }
     }
 
-    return leads;
+    return { leads, semTelefone };
   }
 
   private parseCSVLine(line: string, separator: string): string[] {
@@ -405,7 +451,11 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     const textoFormatado = `${periodoAtual} ${lead.nome} ${mensagemAtual}`.trim();
     const whatsappUrl = `https://wa.me/${lead.telefone}?text=${encodeURIComponent(textoFormatado)}`;
 
-    window.open(whatsappUrl, '_blank');
+    const novaAba = window.open(whatsappUrl, '_blank');
+    if (!novaAba && auto) {
+      this.pausado.set(true);
+      this.mostrarFeedback('Pop-up bloqueado pelo navegador. Use "Chamar Próximo" ou libere os pop-ups.');
+    }
 
     this.ultimoContato.set(lead.nome);
     this.tando.set(this.tando() + 1);
@@ -481,12 +531,20 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   }
 
   voltarTodos(): void {
-    this.stop();
-    this.dataSource.data.forEach(l => (l.enviado = false));
-    this.dataSource.data = [...this.dataSource.data];
-    this.tando.set(0);
-    this.ultimoContato.set('');
-    this.salvarEstadoLocalStorage();
+    const ref = this.snackBar.open('Reiniciar todos os contatos enviados?', 'Confirmar', {
+      duration: 5000
+    });
+    ref.onAction().subscribe(() => {
+      this.stop();
+      this.dataSource.data.forEach(l => (l.enviado = false));
+      this.dataSource.data = [...this.dataSource.data];
+      this.tando.set(0);
+      this.ultimoContato.set('');
+      this.aplicarFiltros();
+      this.salvarEstadoLocalStorage();
+      this.cdr.markForCheck();
+      this.mostrarFeedback('Envios reiniciados.');
+    });
   }
 
   avancarUm(): void {
@@ -501,8 +559,172 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   selecionarCor(lead: Lead, cor: LeadCor): void {
     lead.cor = cor;
     this.dataSource.data = [...this.dataSource.data];
+    this.atualizarContagemCores();
+    this.aplicarFiltros();
     this.cdr.markForCheck();
     this.salvarEstadoLocalStorage();
+  }
+
+  private atualizarContagemCores(): void {
+    const counts: Record<LeadCor, number> = {
+      cinza: 0,
+      verde: 0,
+      amarelo: 0,
+      vermelho: 0
+    };
+    for (const lead of this.dataSource.data) {
+      const c: LeadCor = lead.cor || 'cinza';
+      counts[c] = (counts[c] || 0) + 1;
+    }
+    this.contagemCores.set(counts);
+  }
+
+  private configurarFiltroTabela(): void {
+    this.dataSource.filterPredicate = (lead: Lead, filterJson: string) => {
+      if (!filterJson) return true;
+      try {
+        const { busca, cor, status } = JSON.parse(filterJson);
+        const termo = (busca || '').trim().toLowerCase();
+        const matchBusca =
+          !termo ||
+          (lead.nome || '').toLowerCase().includes(termo) ||
+          (lead.telefone || '').toLowerCase().includes(termo) ||
+          (lead.observacao || '').toLowerCase().includes(termo);
+        const matchCor = cor === 'todas' || (lead.cor || 'cinza') === cor;
+        const matchStatus =
+          status === 'todos' ||
+          (status === 'pendentes' && !lead.enviado) ||
+          (status === 'contatados' && !!lead.enviado);
+        return matchBusca && matchCor && matchStatus;
+      } catch {
+        return true;
+      }
+    };
+  }
+
+  aplicarFiltros(): void {
+    this.dataSource.filter = JSON.stringify({
+      busca: this.filtroBusca(),
+      cor: this.filtroCor(),
+      status: this.filtroStatus()
+    });
+    if (this.dataSource.paginator) {
+      this.dataSource.paginator.firstPage();
+    }
+  }
+
+  onBuscaChange(valor: string): void {
+    this.filtroBusca.set(valor);
+    this.aplicarFiltros();
+  }
+
+  selecionarFiltroCor(cor: LeadCor | 'todas'): void {
+    this.filtroCor.set(cor);
+    this.aplicarFiltros();
+  }
+
+  selecionarFiltroStatus(status: 'todos' | 'pendentes' | 'contatados'): void {
+    this.filtroStatus.set(status);
+    this.aplicarFiltros();
+  }
+
+  chamarProximo(): void {
+    const proximo = this.dataSource.filteredData.find(
+      l => !l.enviado && this.limparTelefone(l.telefone).length > 0
+    );
+    if (!proximo) {
+      this.mostrarFeedback('Nenhum contato pendente com telefone válido.');
+      return;
+    }
+    this.chamarAgora(proximo, false);
+  }
+
+  @HostListener('document:keydown.alt.n', ['$event'])
+  onAtalhoProximo(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+    event.preventDefault();
+    this.chamarProximo();
+  }
+
+  abrirEdicaoNota(lead: Lead): void {
+    if (this.editingNoteId() === lead.id) {
+      this.editingNoteId.set(null);
+      return;
+    }
+    this.editingNoteId.set(lead.id);
+    this.notaDraft.set(lead.observacao || '');
+  }
+
+  aplicarTagNota(tag: string): void {
+    this.notaDraft.set(tag);
+  }
+
+  salvarNota(lead: Lead): void {
+    lead.observacao = this.notaDraft().trim();
+    this.editingNoteId.set(null);
+    this.dataSource.data = [...this.dataSource.data];
+    this.aplicarFiltros();
+    this.salvarEstadoLocalStorage();
+    this.cdr.markForCheck();
+    this.mostrarFeedback('Anotação salva.');
+  }
+
+  restaurarHistorico(item: ArquivoHistorico): void {
+    if (!item.leads || item.leads.length === 0) {
+      this.mostrarFeedback('Este registro não possui contatos salvos para restaurar.');
+      return;
+    }
+    this.dataSource.data = item.leads.map(l => ({ ...l, cor: l.cor || 'cinza' }));
+    this.de.set(this.dataSource.data.length);
+    this.tando.set(this.dataSource.data.filter(l => l.enviado).length);
+    this.ligacao.set(this.dataSource.data.reduce((acc, l) => acc + (l.ligacoesCount || 0), 0));
+    this.atualizarContagemCores();
+    this.aplicarFiltros();
+    this.salvarEstadoLocalStorage();
+    this.cdr.markForCheck();
+    this.mostrarFeedback(`Lista "${item.nome}" restaurada.`);
+  }
+
+  removerHistorico(index: number, event: Event): void {
+    event.stopPropagation();
+    this.historicoArquivos.update(lista => lista.filter((_, i) => i !== index));
+    this.salvarEstadoLocalStorage();
+    this.cdr.markForCheck();
+  }
+
+  exportarCsv(): void {
+    const lista = this.dataSource.data;
+    if (lista.length === 0) {
+      this.mostrarFeedback('Nenhum contato para exportar.');
+      return;
+    }
+    const linhas = ['Nome;Telefone;Cor;Enviado;Ligacoes;Observacao'];
+    for (const l of lista) {
+      const esc = (v: string) => `"${(v || '').replace(/"/g, '""')}"`;
+      linhas.push([
+        esc(l.nome),
+        esc(l.telefone),
+        esc(l.cor || 'cinza'),
+        l.enviado ? 'Sim' : 'Não',
+        String(l.ligacoesCount || 0),
+        esc(l.observacao || '')
+      ].join(';'));
+    }
+    const blob = new Blob(['\uFEFF' + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `oferta_ativa_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    this.mostrarFeedback('CSV exportado com sucesso.');
+  }
+
+  private mostrarFeedback(mensagem: string): void {
+    this.snackBar.open(mensagem, 'OK', { duration: 3200 });
   }
 
   getCorHex(cor?: LeadCor): string {
@@ -574,14 +796,15 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private salvarEstadoLocalStorage(): void {
-    const leadsSanitizados = this.dataSource.data.map(({ id, nome, telefone, enviado, ligacaoRealizada, ligacoesCount, cor }) => ({
+    const leadsSanitizados = this.dataSource.data.map(({ id, nome, telefone, enviado, ligacaoRealizada, ligacoesCount, cor, observacao }) => ({
       id,
       nome,
       telefone,
       enviado,
       ligacaoRealizada,
       ligacoesCount: ligacoesCount || 0,
-      cor: cor || 'cinza'
+      cor: cor || 'cinza',
+      observacao: observacao || ''
     }));
 
     const estado = {
@@ -621,8 +844,10 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       if (estado.leads) {
         this.dataSource.data = estado.leads.map((lead: Lead) => ({
           ...lead,
-          cor: lead.cor || 'cinza'
+          cor: lead.cor || 'cinza',
+          observacao: lead.observacao || ''
         }));
+        this.atualizarContagemCores();
       }
       if (estado.mensagem) this.mensagem.setValue(estado.mensagem, { emitEvent: false });
       if (estado.intervalo) this.intervalo.setValue(estado.intervalo, { emitEvent: false });
@@ -647,15 +872,24 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   }
 
   limparEstado(): void {
-    localStorage.removeItem(this.STORAGE_ESTADO_KEY);
-    this.dataSource.data = [];
-    this.selectedFile.set(null);
-    this.contatosColados.setValue('', { emitEvent: false });
-    this.tando.set(0);
-    this.ligacao.set(0);
-    this.de.set(0);
-    this.ultimoContato.set('');
-    this.historicoArquivos.set([]);
+    const ref = this.snackBar.open('Limpar todos os contatos e histórico?', 'Confirmar', {
+      duration: 5000
+    });
+    ref.onAction().subscribe(() => {
+      localStorage.removeItem(this.STORAGE_ESTADO_KEY);
+      this.dataSource.data = [];
+      this.selectedFile.set(null);
+      this.contatosColados.setValue('', { emitEvent: false });
+      this.tando.set(0);
+      this.ligacao.set(0);
+      this.de.set(0);
+      this.ultimoContato.set('');
+      this.historicoArquivos.set([]);
+      this.atualizarContagemCores();
+      this.aplicarFiltros();
+      this.cdr.markForCheck();
+      this.mostrarFeedback('Dados limpos.');
+    });
   }
 
   private carregarMensagens(): void {
