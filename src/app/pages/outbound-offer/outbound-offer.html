@@ -54,11 +54,10 @@
         <div class="config-split-layout" [class.desktop-split]="!isMobile()">
             <div class="config-grid">
                 @if(!isMobile()) {
-                <div class="checkbox-wrapper">
-                    <mat-checkbox [checked]="exibirQrCode()" (change)="toggleQrCode()" color="primary">
-                        Exibir QR Code na Tabela
-                    </mat-checkbox>
-                </div>
+                <label class="checkbox-wrapper qr-toggle">
+                    <input type="checkbox" [checked]="exibirQrCode()" (change)="toggleQrCode()" />
+                    <span>Exibir QR Code na Tabela</span>
+                </label>
                 }
 
                 <div class="form-row">
@@ -92,36 +91,32 @@
 
                     <div class="player-controls">
                         <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-rewind"
-                            (click)="voltarTodos()" matTooltip="Voltar Todos">
+                            (click)="voltarTodos()" title="Voltar Todos">
                             <mat-icon>fast_rewind</mat-icon>
                         </button>
                         <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-prev"
-                            (click)="voltarUm()" matTooltip="Voltar contato anterior">
+                            (click)="voltarUm()" title="Voltar contato anterior">
                             <mat-icon>skip_previous</mat-icon>
                         </button>
                         <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-play"
                             (click)="play()" [disabled]="dataSource.data.length === 0 || iniciado() && !pausado()"
-                            matTooltip="Play">
+                            title="Play">
                             <mat-icon>play_arrow</mat-icon>
                         </button>
                         <button mat-mini-fab class="player-btn-stop" (click)="stop()"
-                            [disabled]="dataSource.data.length === 0 || !iniciado() " matTooltip="Stop">
+                            [disabled]="dataSource.data.length === 0 || !iniciado() " title="Stop">
                             <mat-icon>stop</mat-icon>
                         </button>
                         <button mat-mini-fab class="player-btn-pause" (click)="pause()"
-                            [disabled]="dataSource.data.length === 0 || !iniciado() || pausado()" matTooltip="Pause">
+                            [disabled]="dataSource.data.length === 0 || !iniciado() || pausado()" title="Pause">
                             <mat-icon>pause</mat-icon>
                         </button>
                         <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-skip"
-                            (click)="pularContato()" matTooltip="Pular próximo contato">
+                            (click)="pularContato()" title="Pular próximo contato">
                             <mat-icon>u_turn_right</mat-icon>
                         </button>
                         <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-next"
-                            (click)="avancarUm()" matTooltip="Avançar próximo contato">
-                            <mat-icon>skip_next</mat-icon>
-                        </button>
-                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-next"
-                            (click)="pularTodos()" matTooltip="Avançar todos contato">
+                            (click)="pularTodos()" title="Avançar todos contato">
                             <mat-icon>fast_forward</mat-icon>
                         </button>
                     </div>
@@ -132,13 +127,13 @@
                             accept=".json,application/json" style="display: none" />
 
                         <button mat-stroked-button type="button" (click)="exportarBackup()"
-                            matTooltip="Baixar backup completo de todos os dados para outro computador">
+                            title="Baixar backup completo de todos os dados para outro computador">
                             <mat-icon>cloud_download</mat-icon>
                             <span>Exportar Backup (.json)</span>
                         </button>
 
                         <button mat-stroked-button color="primary" type="button" (click)="backupInput.click()"
-                            matTooltip="Carregar backup completo de outro computador">
+                            title="Carregar backup completo de outro computador">
                             <mat-icon>restore</mat-icon>
                             <span>Restaurar Backup</span>
                         </button>
@@ -184,7 +179,7 @@
                             [disabled]="carregandoArquivo() || !contatosColados.value.trim()"
                             (click)="carregarContatosColados()">
                             @if (carregandoArquivo()) {
-                            <mat-spinner diameter="20" class="spinner-btn"></mat-spinner>
+                            <span class="css-spinner sm"></span>
                             <span>Processando contatos...</span>
                             } @else {
                             <span>
@@ -210,7 +205,7 @@
                         style="display: none" />
 
                     <button mat-stroked-button type="button" (click)="exportarBackup()"
-                        matTooltip="Baixar backup completo de todos os dados para outro computador">
+                        title="Baixar backup completo de todos os dados para outro computador">
                         <mat-icon>cloud_download</mat-icon>
                         @if(!isMobile()){
                         <span>Exportar Backup (.json)</span>
@@ -218,7 +213,7 @@
                     </button>
 
                     <button mat-stroked-button color="primary" type="button" (click)="backupInput.click()"
-                        matTooltip="Carregar backup completo de outro computador">
+                        title="Carregar backup completo de outro computador">
                         <mat-icon>restore</mat-icon>
                         @if(!isMobile()){
                         <span>Restaurar Backup</span>
@@ -246,12 +241,12 @@
                 <div class="file-history-list">
                     @for (item of historicoArquivos(); track $index) {
                     <div class="file-history-item clickable" (click)="restaurarHistorico(item)"
-                        matTooltip="Clique para recarregar esta lista">
+                        title="Clique para recarregar esta lista">
                         <div class="file-history-name">
                             <mat-icon color="primary">description</mat-icon>
-                            <span [matTooltip]="item.nome">{{ item.nome }}</span>
+                            <span [title]="item.nome">{{ item.nome }}</span>
                             <button mat-icon-button type="button" class="history-delete-btn"
-                                (click)="removerHistorico($index, $event)" matTooltip="Remover do histórico">
+                                (click)="removerHistorico($index, $event)" title="Remover do histórico">
                                 <mat-icon>close</mat-icon>
                             </button>
                         </div>
@@ -262,7 +257,7 @@
                             </span>
                             <span class="meta-date">
                                 <mat-icon inline>calendar_today</mat-icon>
-                                {{ item.data | date:'dd/MM/yyyy HH:mm' }}
+                                {{ formatarData(item.data) }}
                             </span>
                         </div>
                     </div>
@@ -306,7 +301,7 @@
                 <div class="toolbar-actions">
                     <button mat-flat-button color="primary" type="button" class="next-queue-btn"
                         [disabled]="dataSource.filteredData.length === 0" (click)="chamarProximo()"
-                        matTooltip="Atalho: Alt + N">
+                        title="Atalho: Alt + N">
                         <mat-icon>send</mat-icon>
                         <span>Chamar Próximo</span>
                     </button>
@@ -348,7 +343,7 @@
         <div class="table-responsive-wrapper">
             @if (carregandoArquivo()) {
             <div class="table-loading-overlay">
-                <mat-spinner diameter="40"></mat-spinner>
+                <span class="css-spinner lg"></span>
                 <span>Carregando dados dos leads...</span>
             </div>
             }
@@ -366,7 +361,7 @@
                             @if(isMobile()){
                             <button mat-mini-fab class="whatsapp-action-btn" [disabled]="element.enviado"
                                 (click)="chamarAgora(element, false)"
-                                [matTooltip]="element.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
+                                [title]="element.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
                                 @if (element.enviado) {
                                 <mat-icon>check</mat-icon>
                                 } @else {
@@ -400,7 +395,7 @@
                                             (input)="notaDraft.set($any($event.target).value)"
                                             (keydown.enter)="salvarNota(element)" placeholder="Anotação rápida..." />
                                         <button type="button" mat-icon-button color="primary"
-                                            (click)="salvarNota(element)" matTooltip="Salvar anotação">
+                                            (click)="salvarNota(element)" title="Salvar anotação">
                                             <mat-icon>check</mat-icon>
                                         </button>
                                     </div>
@@ -413,7 +408,7 @@
                                 @if (element.qrCode) {
                                 <img [src]="element.qrCode" alt="QR Code WhatsApp" class="qr-img" />
                                 } @else {
-                                <mat-spinner diameter="30"></mat-spinner>
+                                <span class="css-spinner md"></span>
                                 }
                             </div>
                             }
@@ -440,7 +435,7 @@
                             @if(!isMobile()){
                             <button mat-mini-fab class="whatsapp-action-btn" [disabled]="element.enviado"
                                 (click)="chamarAgora(element, false)"
-                                [matTooltip]="element.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
+                                [title]="element.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
                                 @if (element.enviado) {
                                 <mat-icon>check</mat-icon>
                                 } @else {
@@ -450,13 +445,15 @@
                             }
                             @if(isMobile()){
                             <button mat-icon-button class="phone-button" [disabled]="!element.telefone"
-                                (click)="ligarAgora(element)" [matBadge]="element.ligacoesCount || 0"
-                                [matBadgeHidden]="!element.ligacoesCount" matTooltip="Ligar para o contato">
+                                (click)="ligarAgora(element)" title="Ligar para o contato">
                                 <mat-icon>call</mat-icon>
+                                @if (element.ligacoesCount) {
+                                <span class="call-badge">{{ element.ligacoesCount }}</span>
+                                }
                             </button>
                             }
                             <button mat-icon-button type="button" class="note-action-btn"
-                                (click)="abrirEdicaoNota(element)" matTooltip="Anotação rápida">
+                                (click)="abrirEdicaoNota(element)" title="Anotação rápida">
                                 <mat-icon>{{ element.observacao ? 'sticky_note_2' : 'note_add' }}</mat-icon>
                             </button>
                         </div>
@@ -490,3 +487,12 @@
         </div>
     </mat-expansion-panel>
 </mat-accordion>
+@if (toastMsg()) {
+<div class="app-toast" role="status" aria-live="polite">
+    <span>{{ toastMsg() }}</span>
+    @if (toastAction()) {
+    <button type="button" class="toast-action-btn" (click)="executarToastAction()">{{ toastAction()?.label }}</button>
+    }
+    <button type="button" class="toast-close-btn" (click)="fecharToast()" aria-label="Fechar">×</button>
+</div>
+}
