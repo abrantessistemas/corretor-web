@@ -44,6 +44,12 @@ export interface Lead {
 
 export type LeadCor = 'cinza' | 'verde' | 'amarelo' | 'vermelho';
 
+export interface ArquivoHistorico {
+  nome: string;
+  quantidadeContatos: number;
+  data: string;
+}
+
 export interface ColumnConfig {
   key: keyof Lead | 'acoes';
   label: string;
@@ -95,6 +101,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   readonly pausado = signal<boolean>(false);
   readonly carregandoArquivo = signal<boolean>(false);
   readonly selectedFile = signal<File | null>(null);
+  readonly historicoArquivos = signal<ArquivoHistorico[]>([]);
   readonly mensagemList = signal<any[]>([]);
   readonly mensagemIndex = signal<number>(0);
 
@@ -200,6 +207,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       const file = input.files[0];
       this.selectedFile.set(file);
       this.processarArquivo(file);
+      input.value = '';
     }
   }
 
@@ -231,6 +239,14 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
         const conteudo = e.target?.result as string;
         if (conteudo) {
           await this.aplicarTextoLeads(conteudo);
+          const novoItem: ArquivoHistorico = {
+            nome: file.name,
+            quantidadeContatos: this.dataSource.data.length,
+            data: new Date().toISOString()
+          };
+          this.historicoArquivos.update(lista => [novoItem, ...lista]);
+          this.salvarEstadoLocalStorage();
+          this.cdr.markForCheck();
         }
       } catch (error) {
         console.error('Erro ao processar o arquivo:', error);
@@ -585,7 +601,8 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       ligacao: this.ligacao(),
       de: this.de(),
       ultimoContato: this.ultimoContato(),
-      mensagemIndex: this.mensagemIndex()
+      mensagemIndex: this.mensagemIndex(),
+      historicoArquivos: this.historicoArquivos()
     };
 
     try {
@@ -623,6 +640,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       if (estado.de !== undefined) this.de.set(estado.de);
       if (estado.ultimoContato !== undefined) this.ultimoContato.set(estado.ultimoContato);
       if (estado.mensagemIndex !== undefined) this.mensagemIndex.set(estado.mensagemIndex);
+      if (estado.historicoArquivos) this.historicoArquivos.set(estado.historicoArquivos);
     } catch (e) {
       console.error('Erro ao restaurar estado do aplicativo:', e);
     }
@@ -637,6 +655,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     this.ligacao.set(0);
     this.de.set(0);
     this.ultimoContato.set('');
+    this.historicoArquivos.set([]);
   }
 
   private carregarMensagens(): void {

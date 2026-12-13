@@ -39,158 +39,185 @@
             </mat-panel-title>
         </mat-expansion-panel-header>
 
-        <div class="config-grid">
-            @if(!isMobile()) {
-            <div class="checkbox-wrapper">
-                <mat-checkbox [checked]="exibirQrCode()" (change)="toggleQrCode()" color="primary">
-                    Exibir QR Code na Tabela
-                </mat-checkbox>
-            </div>
-            }
+        <div class="config-split-layout" [class.desktop-split]="!isMobile()">
+            <div class="config-grid">
+                @if(!isMobile()) {
+                <div class="checkbox-wrapper">
+                    <mat-checkbox [checked]="exibirQrCode()" (change)="toggleQrCode()" color="primary">
+                        Exibir QR Code na Tabela
+                    </mat-checkbox>
+                </div>
+                }
 
-            <div class="form-row">
-                <mat-form-field appearance="outline" class="flex-field">
-                    <mat-label>Coluna Nome (Índice)</mat-label>
-                    <input matInput type="number" [formControl]="colunaNome" min="1" />
+                <div class="form-row">
+                    <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>Coluna Nome</mat-label>
+                        <input matInput type="number" [formControl]="colunaNome" min="1" />
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>Coluna Contato</mat-label>
+                        <input matInput type="number" [formControl]="colunaContato" min="2" />
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>Seu Nome de corretor</mat-label>
+                        <input matInput type="text" [formControl]="nomeMensagem" />
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="flex-field">
+                        <mat-label>Nome da empresa</mat-label>
+                        <input matInput type="text" [formControl]="nomeEmpresaMensagem" />
+                    </mat-form-field>
+                </div>
+
+                @if(!isMobile()){
+                <div class="player-config-inline-bar">
+                    <mat-form-field appearance="outline" class="interval-field">
+                        <mat-label>Intervalo (s)</mat-label>
+                        <input matInput type="number" [formControl]="intervalo" min="5" />
+                    </mat-form-field>
+
+                    <div class="player-controls">
+                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-rewind"
+                            (click)="voltarTodos()" matTooltip="Voltar Todos">
+                            <mat-icon>fast_rewind</mat-icon>
+                        </button>
+                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-prev"
+                            (click)="voltarUm()" matTooltip="Voltar contato anterior">
+                            <mat-icon>skip_previous</mat-icon>
+                        </button>
+                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-play"
+                            (click)="play()" [disabled]="dataSource.data.length === 0 || iniciado() && !pausado()"
+                            matTooltip="Play">
+                            <mat-icon>play_arrow</mat-icon>
+                        </button>
+                        <button mat-mini-fab class="player-btn-stop" (click)="stop()"
+                            [disabled]="dataSource.data.length === 0 || !iniciado() " matTooltip="Stop">
+                            <mat-icon>stop</mat-icon>
+                        </button>
+                        <button mat-mini-fab class="player-btn-pause" (click)="pause()"
+                            [disabled]="dataSource.data.length === 0 || !iniciado() || pausado()" matTooltip="Pause">
+                            <mat-icon>pause</mat-icon>
+                        </button>
+                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-skip"
+                            (click)="pularContato()" matTooltip="Pular próximo contato">
+                            <mat-icon>u_turn_right</mat-icon>
+                        </button>
+                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-next"
+                            (click)="avancarUm()" matTooltip="Avançar próximo contato">
+                            <mat-icon>skip_next</mat-icon>
+                        </button>
+                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-next"
+                            (click)="pularTodos()" matTooltip="Avançar todos contato">
+                            <mat-icon>fast_forward</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                }
+
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Mensagens Pré-definidas</mat-label>
+                    <mat-select [formControl]="mensagens" (selectionChange)="onMensagemSelecionada($event.value)">
+                        <mat-select-trigger>
+                            <span class="additional-selection">
+                                {{ mensagens.value ? (mensagens.value.titulo || mensagens.value) :
+                                'Selecione uma mensagem pronta' }}
+                            </span>
+                        </mat-select-trigger>
+
+                        @for (item of mensagemList(); track $index) {
+                        <mat-option [value]="item" class="option-with-action" hidden>
+                            <span class="option-text">{{ item.titulo || item }}</span>
+                        </mat-option>
+                        }
+                    </mat-select>
                 </mat-form-field>
 
-                <mat-form-field appearance="outline" class="flex-field">
-                    <mat-label>Coluna Contato (Índice)</mat-label>
-                    <input matInput type="number" [formControl]="colunaContato" min="2" />
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Mensagem para Envio</mat-label>
+                    <textarea matInput [formControl]="mensagem" rows="4"
+                        placeholder="Escreva sua mensagem personalizada..."></textarea>
                 </mat-form-field>
 
-                <mat-form-field appearance="outline" class="flex-field">
-                    <mat-label>Seu Nome</mat-label>
-                    <input matInput type="text" [formControl]="nomeMensagem" />
-                </mat-form-field>
+                <div class="paste-contacts-container">
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Colar Contatos (Nome, Telefone)</mat-label>
+                        <textarea matInput [formControl]="contatosColados" rows="5"></textarea>
+                    </mat-form-field>
 
-                <mat-form-field appearance="outline" class="flex-field">
-                    <mat-label>Sua Empresa</mat-label>
-                    <input matInput type="text" [formControl]="nomeEmpresaMensagem" />
-                </mat-form-field>
-            </div>
+                    <div class="paste-actions">
+                        <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv, .xlsx, .txt"
+                            style="display: none" />
 
-            @if(!isMobile()){
-            <div class="player-config-inline-bar">
-                <mat-form-field appearance="outline" class="interval-field">
-                    <mat-label>Intervalo (s)</mat-label>
-                    <input matInput type="number" [formControl]="intervalo" min="5" />
-                </mat-form-field>
+                        <button mat-flat-button color="primary" class="upload-btn"
+                            [disabled]="carregandoArquivo() || !contatosColados.value.trim()"
+                            (click)="carregarContatosColados()">
+                            @if (carregandoArquivo()) {
+                            <mat-spinner diameter="20" class="spinner-btn"></mat-spinner>
+                            <span>Processando contatos...</span>
+                            } @else {
+                            <span>
+                                <mat-icon>playlist_add</mat-icon>
+                                @if(!isMobile()){
+                                Carregar Contatos
+                                }
+                            </span>
+                            }
+                        </button>
 
-                <div class="player-controls">
-                    <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-rewind"
-                        (click)="voltarTodos()" matTooltip="Voltar Todos">
-                        <mat-icon>fast_rewind</mat-icon>
-                    </button>
-                    <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-prev"
-                        (click)="voltarUm()" matTooltip="Voltar contato anterior">
-                        <mat-icon>skip_previous</mat-icon>
-                    </button>
-                    <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-play"
-                        (click)="play()" [disabled]="dataSource.data.length === 0 || iniciado() && !pausado()"
-                        matTooltip="Play">
-                        <mat-icon>play_arrow</mat-icon>
-                    </button>
-                    <button mat-mini-fab class="player-btn-stop" (click)="stop()"
-                        [disabled]="dataSource.data.length === 0 || !iniciado() " matTooltip="Stop">
-                        <mat-icon>stop</mat-icon>
-                    </button>
-                    <button mat-mini-fab class="player-btn-pause" (click)="pause()"
-                        [disabled]="dataSource.data.length === 0 || !iniciado() || pausado()" matTooltip="Pause">
-                        <mat-icon>pause</mat-icon>
-                    </button>
-                    <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-skip"
-                        (click)="pularContato()" matTooltip="Pular próximo contato">
-                        <mat-icon>u_turn_right</mat-icon>
-                    </button>
-                    <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-next"
-                        (click)="avancarUm()" matTooltip="Avançar próximo contato">
-                        <mat-icon>skip_next</mat-icon>
-                    </button>
-                    <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-next"
-                        (click)="pularTodos()" matTooltip="Avançar todos contato">
-                        <mat-icon>fast_forward</mat-icon>
-                    </button>
+                        <button mat-stroked-button color="warn" class="upload-btn"
+                            [disabled]="carregandoArquivo() || !contatosColados.value"
+                            (click)="limparContatosColados()">
+                            <mat-icon>clear</mat-icon>
+                            Limpar
+                        </button>
+                    </div>
                 </div>
             </div>
-            }
 
-            <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Mensagens Pré-definidas</mat-label>
-                <mat-select [formControl]="mensagens" (selectionChange)="onMensagemSelecionada($event.value)">
-                    <mat-select-trigger>
-                        <span class="additional-selection">
-                            {{ mensagens.value ? (mensagens.value.titulo || mensagens.value) :
-                            'Selecione uma mensagem pronta' }}
-                        </span>
-                    </mat-select-trigger>
+            @if(!isMobile()) {
+            <aside class="file-history-panel" aria-label="Histórico de arquivos enviados">
+                <div class="file-history-header">
+                    <div class="file-history-title">
+                        <mat-icon>history</mat-icon>
+                        <span>Histórico de Arquivos</span>
+                    </div>
 
-                    @for (item of mensagemList(); track $index) {
-                    <mat-option [value]="item" class="option-with-action" hidden>
-                        <span class="option-text">{{ item.titulo || item }}</span>
-                    </mat-option>
-                    }
-                </mat-select>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Mensagem para Envio</mat-label>
-                <textarea matInput [formControl]="mensagem" rows="4"
-                    placeholder="Escreva sua mensagem personalizada..."></textarea>
-            </mat-form-field>
-
-            <div class="paste-contacts-container">
-                <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Colar Contatos (Nome, Telefone)</mat-label>
-                    <textarea matInput [formControl]="contatosColados" rows="5"></textarea>
-                </mat-form-field>
-
-                <div class="paste-actions">
-                    <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv, .xlsx, .txt"
-                        style="display: none" />
-
-                    <button mat-flat-button color="primary" class="upload-btn" [disabled]="carregandoArquivo()"
+                    <button mat-flat-button color="primary" class="history-upload-btn" [disabled]="carregandoArquivo()"
                         (click)="fileInput.click()">
-                        @if (carregandoArquivo()) {
-                        <mat-spinner diameter="20" class="spinner-btn"></mat-spinner>
-                        <span>Processando arquivo...</span>
-                        } @else {
-                        <span>
-                            <mat-icon>upload_file</mat-icon>
-                            Carregar Arquivo (.csv)
-                        </span>
-                        }
+                        <mat-icon>upload_file</mat-icon>
+                        <span>Enviar Arquivo</span>
                     </button>
+                </div>
 
-                    @if (selectedFile()) {
-                    <div class="file-info-chip">
-                        <mat-icon color="accent">description</mat-icon>
-                        <span>{{ selectedFile()?.name }} ({{ ((selectedFile()?.size || 0) / 1024).toFixed(1) }}
-                            KB)</span>
+                <div class="file-history-list">
+                    @for (item of historicoArquivos(); track $index) {
+                    <div class="file-history-item">
+                        <div class="file-history-name">
+                            <mat-icon color="primary">description</mat-icon>
+                            <span [matTooltip]="item.nome">{{ item.nome }}</span>
+                        </div>
+                        <div class="file-history-meta">
+                            <span class="meta-badge">
+                                <mat-icon inline>group</mat-icon>
+                                {{ item.quantidadeContatos }} contatos
+                            </span>
+                            <span class="meta-date">
+                                <mat-icon inline>calendar_today</mat-icon>
+                                {{ item.data | date:'dd/MM/yyyy HH:mm' }}
+                            </span>
+                        </div>
+                    </div>
+                    } @empty {
+                    <div class="file-history-empty">
+                        <mat-icon>folder_open</mat-icon>
+                        <p>Nenhum arquivo enviado ainda.</p>
                     </div>
                     }
-
-                    <button mat-flat-button color="primary" class="upload-btn"
-                        [disabled]="carregandoArquivo() || !contatosColados.value.trim()"
-                        (click)="carregarContatosColados()">
-                        @if (carregandoArquivo()) {
-                        <mat-spinner diameter="20" class="spinner-btn"></mat-spinner>
-                        <span>Processando contatos...</span>
-                        } @else {
-                        <span>
-                            <mat-icon>playlist_add</mat-icon>
-                            Carregar Contatos Colados
-                        </span>
-                        }
-                    </button>
-
-                    <button mat-stroked-button color="warn" class="upload-btn"
-                        [disabled]="carregandoArquivo() || !contatosColados.value" (click)="limparContatosColados()">
-                        <mat-icon>clear</mat-icon>
-                        Limpar
-                    </button>
                 </div>
-            </div>
+            </aside>
+            }
         </div>
     </mat-expansion-panel>
 

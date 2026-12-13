@@ -99,11 +99,134 @@
     }
   }
 
+  .config-split-layout {
+    display: block;
+
+    &.desktop-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+      padding: 12px 4px;
+
+      .config-grid {
+        padding: 0;
+      }
+    }
+  }
+
   .config-grid {
     display: flex;
     flex-direction: column;
     gap: 16px;
     padding: 12px 4px;
+  }
+
+  .file-history-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    .file-history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+
+      .file-history-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #0f172a;
+      }
+
+      .history-upload-btn {
+        border-radius: 10px;
+        height: 38px;
+        font-weight: 600;
+      }
+    }
+
+    .file-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .file-history-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      .file-history-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #1e293b;
+
+        span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+
+      .file-history-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 0.8rem;
+        color: #64748b;
+
+        .meta-badge,
+        .meta-date {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+
+        .meta-badge {
+          background: #eff6ff;
+          color: #1d4ed8;
+          padding: 2px 8px;
+          border-radius: 9999px;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .file-history-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 28px 12px;
+      color: #94a3b8;
+      text-align: center;
+      font-size: 0.85rem;
+
+      p {
+        margin: 0;
+      }
+    }
   }
 }
 
