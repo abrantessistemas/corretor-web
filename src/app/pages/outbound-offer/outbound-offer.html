@@ -125,6 +125,24 @@
                             <mat-icon>fast_forward</mat-icon>
                         </button>
                     </div>
+
+
+                    <div class="backup-actions-bar">
+                        <input type="file" #backupInput (change)="importarBackup($event)"
+                            accept=".json,application/json" style="display: none" />
+
+                        <button mat-stroked-button type="button" (click)="exportarBackup()"
+                            matTooltip="Baixar backup completo de todos os dados para outro computador">
+                            <mat-icon>cloud_download</mat-icon>
+                            <span>Exportar Backup (.json)</span>
+                        </button>
+
+                        <button mat-stroked-button color="primary" type="button" (click)="backupInput.click()"
+                            matTooltip="Carregar backup completo de outro computador">
+                            <mat-icon>restore</mat-icon>
+                            <span>Restaurar Backup</span>
+                        </button>
+                    </div>
                 </div>
                 }
 
@@ -186,6 +204,28 @@
                         </button>
                     </div>
                 </div>
+                @if(isMobile()){
+                <div class="backup-actions-bar">
+                    <input type="file" #backupInput (change)="importarBackup($event)" accept=".json,application/json"
+                        style="display: none" />
+
+                    <button mat-stroked-button type="button" (click)="exportarBackup()"
+                        matTooltip="Baixar backup completo de todos os dados para outro computador">
+                        <mat-icon>cloud_download</mat-icon>
+                        @if(!isMobile()){
+                        <span>Exportar Backup (.json)</span>
+                        }
+                    </button>
+
+                    <button mat-stroked-button color="primary" type="button" (click)="backupInput.click()"
+                        matTooltip="Carregar backup completo de outro computador">
+                        <mat-icon>restore</mat-icon>
+                        @if(!isMobile()){
+                        <span>Restaurar Backup</span>
+                        }
+                    </button>
+                </div>
+                }
             </div>
 
             @if(!isMobile()) {

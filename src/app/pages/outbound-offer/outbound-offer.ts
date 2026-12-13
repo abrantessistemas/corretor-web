@@ -795,7 +795,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  private salvarEstadoLocalStorage(): void {
+  private montarEstadoCompleto() {
     const leadsSanitizados = this.dataSource.data.map(({ id, nome, telefone, enviado, ligacaoRealizada, ligacoesCount, cor, observacao }) => ({
       id,
       nome,
@@ -807,7 +807,9 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       observacao: observacao || ''
     }));
 
-    const estado = {
+    return {
+      versao: 1,
+      exportadoEm: new Date().toISOString(),
       leads: leadsSanitizados,
       mensagem: this.mensagem.value,
       intervalo: this.intervalo.value,
@@ -827,6 +829,95 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       mensagemIndex: this.mensagemIndex(),
       historicoArquivos: this.historicoArquivos()
     };
+  }
+
+  private aplicarEstadoRestaurado(estado: any): void {
+    if (Array.isArray(estado.leads)) {
+      this.dataSource.data = estado.leads.map((lead: Lead) => ({
+        ...lead,
+        cor: lead.cor || 'cinza',
+        observacao: lead.observacao || ''
+      }));
+    } else {
+      this.dataSource.data = [];
+    }
+
+    if (estado.mensagem !== undefined) this.mensagem.setValue(estado.mensagem, { emitEvent: false });
+    if (estado.intervalo !== undefined) this.intervalo.setValue(estado.intervalo, { emitEvent: false });
+    if (estado.colunaNome !== undefined) this.colunaNome.setValue(estado.colunaNome, { emitEvent: false });
+    if (estado.nomeMensagem !== undefined) this.nomeMensagem.setValue(estado.nomeMensagem, { emitEvent: false });
+    if (estado.nomeEmpresaMensagem !== undefined) this.nomeEmpresaMensagem.setValue(estado.nomeEmpresaMensagem, { emitEvent: false });
+    if (estado.colunaContato !== undefined) this.colunaContato.setValue(estado.colunaContato, { emitEvent: false });
+    if (estado.contatosColados !== undefined) this.contatosColados.setValue(estado.contatosColados, { emitEvent: false });
+    if (estado.periodo !== undefined) this.periodo.setValue(estado.periodo, { emitEvent: false });
+    if (Array.isArray(estado.mensagemList)) {
+      this.mensagemList.set(estado.mensagemList);
+      this.salvarMensagens();
+    }
+    if (estado.paginacao) {
+      this.paginacaoSalva = estado.paginacao;
+      if (this.paginator) {
+        this.paginator.pageIndex = estado.paginacao.pageIndex || 0;
+        this.paginator.pageSize = estado.paginacao.pageSize || 5;
+      }
+    }
+    if (estado.exibirQrCode !== undefined) this.exibirQrCode.set(estado.exibirQrCode);
+    if (estado.tando !== undefined) this.tando.set(estado.tando);
+    if (estado.ligacao !== undefined) this.ligacao.set(estado.ligacao);
+    if (estado.de !== undefined) this.de.set(estado.de);
+    if (estado.ultimoContato !== undefined) this.ultimoContato.set(estado.ultimoContato);
+    if (estado.mensagemIndex !== undefined) this.mensagemIndex.set(estado.mensagemIndex);
+    if (Array.isArray(estado.historicoArquivos)) this.historicoArquivos.set(estado.historicoArquivos);
+
+    this.atualizarContagemCores();
+    this.aplicarFiltros();
+    this.cdr.markForCheck();
+  }
+
+  exportarBackup(): void {
+    const estado = this.montarEstadoCompleto();
+    const json = JSON.stringify(estado, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `oferta_ativa_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    this.mostrarFeedback('Backup completo exportado com sucesso.');
+  }
+
+  importarBackup(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const conteudo = e.target?.result as string;
+        const estado = JSON.parse(conteudo);
+        if (!estado || typeof estado !== 'object' || !('leads' in estado)) {
+          this.mostrarFeedback('Arquivo de backup inválido.');
+          return;
+        }
+        this.aplicarEstadoRestaurado(estado);
+        this.salvarEstadoLocalStorage();
+        this.mostrarFeedback('Backup restaurado com sucesso!');
+      } catch (err) {
+        console.error('Erro ao importar backup:', err);
+        this.mostrarFeedback('Não foi possível ler o arquivo de backup.');
+      } finally {
+        input.value = '';
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  private salvarEstadoLocalStorage(): void {
+    const estado = this.montarEstadoCompleto();
 
     try {
       localStorage.setItem(this.STORAGE_ESTADO_KEY, JSON.stringify(estado));
@@ -841,31 +932,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
 
     try {
       const estado = JSON.parse(dadosSalvos);
-      if (estado.leads) {
-        this.dataSource.data = estado.leads.map((lead: Lead) => ({
-          ...lead,
-          cor: lead.cor || 'cinza',
-          observacao: lead.observacao || ''
-        }));
-        this.atualizarContagemCores();
-      }
-      if (estado.mensagem) this.mensagem.setValue(estado.mensagem, { emitEvent: false });
-      if (estado.intervalo) this.intervalo.setValue(estado.intervalo, { emitEvent: false });
-      if (estado.colunaNome !== undefined) this.colunaNome.setValue(estado.colunaNome, { emitEvent: false });
-      if (estado.nomeMensagem !== undefined) this.nomeMensagem.setValue(estado.nomeMensagem, { emitEvent: false });
-      if (estado.nomeEmpresaMensagem !== undefined) this.nomeEmpresaMensagem.setValue(estado.nomeEmpresaMensagem, { emitEvent: false });
-      if (estado.colunaContato !== undefined) this.colunaContato.setValue(estado.colunaContato, { emitEvent: false });
-      if (estado.contatosColados !== undefined) this.contatosColados.setValue(estado.contatosColados, { emitEvent: false });
-      if (estado.periodo !== undefined) this.periodo.setValue(estado.periodo, { emitEvent: false });
-      if (estado.mensagemList) this.mensagemList.set(estado.mensagemList);
-      if (estado.paginacao) this.paginacaoSalva = estado.paginacao;
-      if (estado.exibirQrCode !== undefined) this.exibirQrCode.set(estado.exibirQrCode);
-      if (estado.tando !== undefined) this.tando.set(estado.tando);
-      if (estado.ligacao !== undefined) this.ligacao.set(estado.ligacao);
-      if (estado.de !== undefined) this.de.set(estado.de);
-      if (estado.ultimoContato !== undefined) this.ultimoContato.set(estado.ultimoContato);
-      if (estado.mensagemIndex !== undefined) this.mensagemIndex.set(estado.mensagemIndex);
-      if (estado.historicoArquivos) this.historicoArquivos.set(estado.historicoArquivos);
+      this.aplicarEstadoRestaurado(estado);
     } catch (e) {
       console.error('Erro ao restaurar estado do aplicativo:', e);
     }

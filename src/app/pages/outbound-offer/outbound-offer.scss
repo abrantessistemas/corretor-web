@@ -772,3 +772,14 @@
 .note-action-btn {
   color: #475569;
 }
+
+
+/* Barra de Backup Completo */
+.backup-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px dashed #e2e8f0;
+}
