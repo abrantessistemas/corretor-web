@@ -1821,7 +1821,7 @@ export class PropertyService {
       {
         'id': 1,
         'titulo': '🎉 Vamos encontrar seu próximo apartamento?',
-        'mensagem': 'tudo bem com você?\n\nMe chamo Adriano Abrantes, consultor imobiliário da Conx.\n' +
+        'mensagem': 'tudo bem com você?\n\nMeu nome é Adriano Abrantes, consultor imobiliário da Conx.\n' +
           'Vi seu interesse em apartamentos em São Paulo e gostaria de saber: você ainda está procurando seu imóvel?\n' +
           'Se não quiser receber mensagens, digite SAIR.'
       },
@@ -1836,7 +1836,7 @@ export class PropertyService {
       {
         'id': 3,
         'titulo': '🏡 Está pensando em comprar seu primeiro apê?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMeu nome é Adriano Abrantes, consultor da Conx.\n' +
           'Tenho opções de apartamentos em São Paulo, inclusive pelo Minha Casa Minha Vida.\n' +
           'Você está pensando em comprar seu primeiro imóvel?\n' +
           'Se não quiser receber mensagens, digite SAIR.'
@@ -1844,28 +1844,28 @@ export class PropertyService {
       {
         'id': 4,
         'titulo': '✨ Posso te ajudar a encontrar seu apê?',
-        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes da Conx!\n' +
+        'mensagem': 'tudo bem com você?\nMeu nome é Adriano Abrantes da Conx!\n' +
           'Quero entender o que é mais importante para você na hora de comprar seu apartamento.\n' +
           'Ainda tem interesse em comprar um imóvel?\nDigite SAIR para não receber mais mensagens.'
       },
       {
         'id': 5,
         'titulo': '🏠 Apartamento para morar ou investir?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor imobiliário da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMeu nome é Adriano Abrantes, consultor imobiliário da Conx.\n' +
           'Estou selecionando oportunidades interessante para você em São Paulo eu gostaria de saber: ' +
           'se você esta a procura de um apartamento para morar ou investir?\nSe não quiser receber mensagens, digite SAIR.'
       },
       {
         'id': 6,
         'titulo': '📍 Qual região combina com você?',
-        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, da construtora Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMeu nome é Adriano Abrantes, da construtora Conx.\n' +
           'Tenho opções de apartamentos em diferentes regiões de São Paulo.\n' +
           'Qual bairro ou região você gostaria de comprar o seu novo apartamento?\nDigite SAIR se não quiser receber mensagens.'
       },
       {
         'id': 7,
         'titulo': '🎁 Tenho algumas opções para apresentar!',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor imobiliário da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMeu nome é Adriano Abrantes, consultor imobiliário da Conx.\n' +
           'Surgiram novas opções de apartamentos em São Paulo e eu gostaria de entender se alguma pode combinar com o que você procura.\n' +
           'Você ainda está avaliando comprar um apartamento?\nDigite SAIR para não receber mensagens.'
       },
@@ -1908,7 +1908,7 @@ export class PropertyService {
       {
         'id': 13,
         'titulo': '✨ Já pensou em comprar seu apê pelo MCMV?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, consultor da Conx.\n' +
           'Dependendo da sua renda e do seu perfil, o Minha Casa Minha Vida pode ' +
           'oferecer condições interessantes para a compra do seu apartamento dos sonhos.\n' +
           'Gostaria de conhecer as possibilidades?\nDigite SAIR para não receber mensagens.'
@@ -1931,7 +1931,7 @@ export class PropertyService {
       {
         'id': 16,
         'titulo': '🏠 Comprar agora ou se planejar para depois?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, consultor imobiliário da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, consultor imobiliário da Conx.\n' +
           'Tenho opções de apartamentos com diferentes valores e condições de compra.\n' +
           'Você pretende comprar nos próximos meses ou ainda está se planejando?\n' +
           'Se não quiser receber mensagens, digite SAIR.'
@@ -1954,7 +1954,7 @@ export class PropertyService {
       {
         'id': 19,
         'titulo': '💰 Já sabe quanto pretende investir no seu apê?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, da Conx.\n' +
           'Posso te ajudar a encontrar apartamentos compatíveis com seu planejamento financeiro.\n' +
           'Você já tem um valor de parcela em mente ou gostaria de conhecer suas possibilidades de financiamento?\n' +
           'Digite SAIR se não quiser receber mensagens.'
@@ -1978,7 +1978,7 @@ export class PropertyService {
       {
         'id': 22,
         'titulo': '🏊‍♂️ O que não pode faltar no seu condomínio?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrates, da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrates, da Conx.\n' +
           'Tenho opções de apartamentos com diferentes estruturas de lazer, como piscina, academia e espaços de convivência.\n' +
           'Qual desses diferenciais é mais importante para você?\n' +
           'Digite SAIR se não quiser receber mensagens.'
@@ -2010,7 +2010,7 @@ export class PropertyService {
       {
         'id': 26,
         'titulo': '🎯 Qual tamanho de apartamento você procura?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, da Conx.\n' +
           'Tenho opções de diferentes plantas, desde studios até apartamentos de 2 e 3 dormitórios.\n' +
           'Qual tamanho de imóvel atende melhor ao que você procura?\nDigite SAIR para não receber mensagens.'
       },
@@ -2031,7 +2031,7 @@ export class PropertyService {
       {
         'id': 29,
         'titulo': '📅 Que tal planejar a compra do seu apartamento?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, da Conx.\n' +
           'Posso te ajudar a entender as possibilidades de compra de um apartamento de acordo com seu planejamento.\n' +
           'Você pretende realizar essa compra ainda este ano ou mais adiante?\n' +
           'Se não quiser receber mensagens, digite SAIR.'
@@ -2046,7 +2046,7 @@ export class PropertyService {
       {
         'id': 31,
         'titulo': '🎉 Conhece as opções de entrada parcelada?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, da Conx.\n' +
           'Alguns empreendimentos na planta oferecem condições de parcelamento da entrada durante as obras, ' +
           'conforme a negociação.\n' +
           'Você gostaria de conhecer essas possibilidades?\n' +
@@ -2080,7 +2080,7 @@ export class PropertyService {
       {
         'id': 35,
         'titulo': '🚀 Já fez uma simulação para comprar seu apê?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, da Conx.\n' +
           'Uma simulação pode ajudar você a entender seu potencial de compra e as possibilidades de financiamento.\n' +
           'Você já fez alguma simulação ou gostaria de começar agora?\n' +
           'Digite SAIR se não quiser receber mensagens.'
@@ -2104,7 +2104,7 @@ export class PropertyService {
       {
         'id': 38,
         'titulo': '🏠 Já imaginou ter um espaço do seu jeito?',
-        'mensagem': 'tudo bem com você?\nAqui é o Adriano Abrantes, da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nMe chamo Adriano Abrantes, da Conx.\n' +
           'Ter seu próprio apartamento é uma conquista que permite construir um espaço com a sua personalidade.\n' +
           'Você está planejando comprar seu primeiro imóvel ainda este ano?\n' +
           'Se não quiser receber mensagens, digite SAIR.'
@@ -2152,7 +2152,7 @@ export class PropertyService {
       {
         'id': 44,
         'titulo': '🌟 Novos empreendimentos para conhecer!',
-        'mensagem': 'Oi! Aqui é o Adriano Abrantes, da Conx.\nQuero te atualizar sobre novas ' +
+        'mensagem': 'Oi! Me chamo Adriano Abrantes, da Conx.\nQuero te atualizar sobre novas ' +
           'opções de apartamentos em São Paulo que surgiram desde a ultima vez que você buscou.\n' +
           'Você ainda procura um imóvel pronto ou na planta?\nDigite SAIR para não receber mais mensagens.'
       },
@@ -2183,7 +2183,7 @@ export class PropertyService {
       {
         'id': 48,
         'titulo': '🎯 Como anda seu projeto de sair do aluguel?',
-        'mensagem': 'tudo bem com você?\nTudo bem? Aqui é o Adriano Abrantes, da Conx.\n' +
+        'mensagem': 'tudo bem com você?\nTudo bem? Me chamo Adriano Abrantes, da Conx.\n' +
           'Passando para saber se você ainda pensa em sair do aluguel e conquistar seu apartamento próprio.\n' +
           'Esse projeto continua nos seus planos?\nDigite SAIR se não quiser receber mensagens.'
       },
@@ -2198,7 +2198,7 @@ export class PropertyService {
       {
         'id': 50,
         'titulo': '💬 Posso continuar te ajudando na busca pelo seu apê?',
-        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, consultor imobiliario da Conx.\nFaz algum tempo que vc esteve buscando ' +
+        'mensagem': 'tudo bem com você?\nSou Adriano Abrantes, consultor imobiliário da Conx.\nFaz algum tempo que vc esteve buscando ' +
           'por um novo apartamento e gostaria de entender se você ainda tem interesse em receber ' +
           'opções de apartamentos em São Paulo?\nSe não quiser receber mensagens, digite SAIR.'
       }

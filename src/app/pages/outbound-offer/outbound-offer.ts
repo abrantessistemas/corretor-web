@@ -129,6 +129,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   readonly nomeEmpresaMensagem = new FormControl('', { nonNullable: true });
   readonly contatosColados = new FormControl('', { nonNullable: true });
   readonly periodo = new FormControl('Bom dia', { nonNullable: true });
+  readonly genero = new FormControl<any>('', { nonNullable: true });
 
   private paginacaoSalva: EstadoPaginacao = { pageIndex: 0, pageSize: 5 };
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -188,7 +189,8 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       this.nomeMensagem,
       this.nomeEmpresaMensagem,
       this.contatosColados,
-      this.periodo
+      this.periodo,
+      this.genero
     ];
 
     for (const ctrl of controls) {
@@ -358,6 +360,9 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     const periodo = hora > 4 && hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
     if (this.nomeMensagem.value) msg = msg.replace('Adriano Abrantes', this.nomeMensagem.value);
     if (this.nomeEmpresaMensagem.value) msg = msg.replace('Conx', this.nomeEmpresaMensagem.value);
+    if (this.genero.value === 'F') msg = msg.replace('consultor', 'consultora');
+    if (this.genero.value === 'F') msg = msg.replace('imobiliário', 'imobiliária');
+
 
     const texto = `${periodo} ${lead.nome} ${msg}`.trim();
     const novaAba = window.open(`https://wa.me/${lead.telefone}?text=${encodeURIComponent(texto)}`, '_blank');
@@ -704,7 +709,8 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       de: this.de(),
       ultimoContato: this.ultimoContato(),
       mensagemIndex: this.mensagemIndex(),
-      historicoArquivos: this.historicoArquivos()
+      historicoArquivos: this.historicoArquivos(),
+      genero: this.genero.value
     };
   }
 
@@ -721,6 +727,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     if (estado.colunaContato !== undefined) this.colunaContato.setValue(estado.colunaContato, { emitEvent: false });
     if (estado.contatosColados !== undefined) this.contatosColados.setValue(estado.contatosColados, { emitEvent: false });
     if (estado.periodo !== undefined) this.periodo.setValue(estado.periodo, { emitEvent: false });
+    if (estado.genero !== undefined) this.genero.setValue(estado.genero, { emitEvent: false });
     if (Array.isArray(estado.mensagemList)) {
       this.mensagemList.set(estado.mensagemList);
       this.salvarMensagens();

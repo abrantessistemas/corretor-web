@@ -42,9 +42,9 @@
     .file-history-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 12px; color: #94a3b8; font-size: .85rem; p { margin: 0; } }
   }
 }
-.form-row { display: flex; gap: 16px; flex-wrap: wrap; .flex-field { flex: 1 1 200px; min-width: 160px; } }
+.form-row { display: flex; gap: 16px; flex-wrap: wrap; .flex-field { flex: 1 1 200px; min-width: 160px; } .interval-field { max-width: 85px;} }
 .player-config-inline-bar { display: flex; align-items: center; gap: 16px; background: #f8fafc; padding: 14px 18px; border-radius: 12px; border: 1px solid #e2e8f0; flex-wrap: wrap;
-  .interval-field { max-width: 160px; margin-bottom: -22px; }
+  .interval-field { max-width: 85px;}
   .player-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 }
 .paste-contacts-container { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; .full-width { width: 100%; }
