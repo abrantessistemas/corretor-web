@@ -110,7 +110,7 @@
     .mdc-list-item__primary-text { display: flex; align-items: center; justify-content: center; }
     .mat-pseudo-checkbox { display: none !important; }
   }
-  .color-circle { width: 30px; height: 30px; border-radius: 50%; display: block; }
+  .color-circle { width: 30px; height: 30px; border-radius: 50%; display: block;margin-left: 5px; }
 }
 @media (max-width: 768px) {
   .container { padding: 12px; }

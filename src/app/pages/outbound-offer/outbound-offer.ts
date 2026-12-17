@@ -25,16 +25,14 @@ export interface Lead {
   id: string;
   nome: string;
   telefone: string;
-  projeto?: string;
   qrCode?: string;
   enviado?: boolean;
-  ligacaoRealizada?: boolean;
   ligacoesCount?: number;
   cor?: LeadCor;
   observacao?: string;
 }
 
-export type LeadCor = 'cinza' | 'verde' | 'amarelo' | 'vermelho';
+export type LeadCor = 'cinza' | 'verde' | 'azul' | 'amarelo' | 'vermelho';
 
 export interface ArquivoHistorico {
   id: string;
@@ -110,8 +108,8 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   readonly toastAction = signal<{ label: string; fn: () => void } | null>(null);
 
   readonly tagsRapidas = ['Não atendeu', 'Retornar depois', 'Interessado', 'Sem interesse'];
-  readonly colorOptions: LeadCor[] = ['cinza', 'verde', 'amarelo', 'vermelho'];
-  readonly contagemCores = signal<Record<LeadCor, number>>({ cinza: 0, verde: 0, amarelo: 0, vermelho: 0 });
+  readonly colorOptions: LeadCor[] = ['cinza', 'verde', 'azul', 'amarelo', 'vermelho'];
+  readonly contagemCores = signal<Record<LeadCor, number>>({ cinza: 0, verde: 0, azul: 0, amarelo: 0, vermelho: 0 });
 
   readonly columns: ColumnConfig[] = [
     { key: 'nome', label: 'Nome' },
@@ -128,7 +126,6 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   readonly nomeMensagem = new FormControl('', { nonNullable: true });
   readonly nomeEmpresaMensagem = new FormControl('', { nonNullable: true });
   readonly contatosColados = new FormControl('', { nonNullable: true });
-  readonly periodo = new FormControl('Bom dia', { nonNullable: true });
   readonly genero = new FormControl<any>('', { nonNullable: true });
 
   private paginacaoSalva: EstadoPaginacao = { pageIndex: 0, pageSize: 5 };
@@ -189,7 +186,6 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       this.nomeMensagem,
       this.nomeEmpresaMensagem,
       this.contatosColados,
-      this.periodo,
       this.genero
     ];
 
@@ -217,7 +213,6 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   async carregarContatosColados(): Promise<void> {
     const conteudo = this.contatosColados.value?.trim();
     if (!conteudo) return;
-    this.selectedFile.set(null);
     await this.aplicarTextoLeads(conteudo, 0, 1);
   }
 
@@ -325,7 +320,6 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
           telefone,
           enviado: false,
           ligacoesCount: 0,
-          ligacaoRealizada: false,
           cor: 'cinza',
           observacao: ''
         });
@@ -350,19 +344,33 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     return result;
   }
 
+  private obterProximaMensagem(): string {
+    const lista = this.mensagemList();
+    if (Array.isArray(lista) && lista.length > 0) {
+      const idx = this.mensagemIndex() % lista.length;
+      const item = lista[idx];
+      const textoLista = typeof item === 'string' ? item : item?.mensagem;
+      this.mensagemIndex.set((idx + 1) % lista.length);
+      if (textoLista) {
+        this.mensagem.setValue(textoLista, { emitEvent: false });
+        return textoLista;
+      }
+    }
+    return this.mensagem.value || '';
+  }
+
   chamarAgora(lead: Lead, auto: boolean): void {
     if (!lead.telefone || lead.enviado) return;
     lead.enviado = true;
     this.dataSource.data = [...this.dataSource.data];
 
-    let msg = this.mensagem.value || '';
+    let msg = this.obterProximaMensagem();
     const hora = new Date().getHours();
     const periodo = hora > 4 && hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
     if (this.nomeMensagem.value) msg = msg.replace('Adriano Abrantes', this.nomeMensagem.value);
     if (this.nomeEmpresaMensagem.value) msg = msg.replace('Conx', this.nomeEmpresaMensagem.value);
     if (this.genero.value === 'F') msg = msg.replace('consultor', 'consultora');
     if (this.genero.value === 'F') msg = msg.replace('imobiliário', 'imobiliária');
-
 
     const texto = `${periodo} ${lead.nome} ${msg}`.trim();
     const novaAba = window.open(`https://wa.me/${lead.telefone}?text=${encodeURIComponent(texto)}`, '_blank');
@@ -380,7 +388,6 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   ligarAgora(lead: Lead): void {
     if (!lead.telefone) return;
     lead.ligacoesCount = (lead.ligacoesCount || 0) + 1;
-    lead.ligacaoRealizada = true;
     this.ligacao.update(v => v + 1);
     this.ultimoContato.set(lead.nome);
     this.dataSource.data = [...this.dataSource.data];
@@ -403,7 +410,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
         await this.delay(1000);
         continue;
       }
-      const prox = this.dataSource.data.find(l => this.limparTelefone(l.telefone).length > 0 && !l.enviado);
+      const prox = this.dataSource.data.find(l => !l.enviado && l.telefone.length > 2);
       if (!prox) {
         this.iniciado.set(false);
         break;
@@ -446,7 +453,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   }
 
   avancarUm(): void {
-    const prox = this.dataSource.data.find(l => !l.enviado && this.limparTelefone(l.telefone).length > 0);
+    const prox = this.dataSource.data.find(l => !l.enviado && l.telefone.length > 2);
     if (prox) this.chamarAgora(prox, true);
   }
 
@@ -460,7 +467,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private atualizarContagemCores(): void {
-    const counts: Record<LeadCor, number> = { cinza: 0, verde: 0, amarelo: 0, vermelho: 0 };
+    const counts: Record<LeadCor, number> = { cinza: 0, verde: 0, azul: 0, amarelo: 0, vermelho: 0 };
     for (const l of this.dataSource.data) counts[l.cor || 'cinza']++;
     this.contagemCores.set(counts);
   }
@@ -626,11 +633,11 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
   }
 
   getCorHex(cor?: LeadCor): string {
-    return cor === 'verde' ? '#22C55E' : cor === 'amarelo' ? '#EAB308' : cor === 'vermelho' ? '#EF4444' : '#94A3B8';
+    return cor === 'verde' ? '#22C55E' : cor === 'azul' ? '#1b3bf3' : cor === 'amarelo' ? '#eae608' : cor === 'vermelho' ? '#EF4444' : '#94A3B8';
   }
 
   pularContato(): void {
-    const prox = this.dataSource.data.find(l => !l.enviado && this.limparTelefone(l.telefone).length > 0);
+    const prox = this.dataSource.data.find(l => !l.enviado && l.telefone.length > 2);
     if (prox) {
       prox.enviado = true;
       this.dataSource.data = [...this.dataSource.data];
@@ -669,7 +676,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
 
   private async gerarQrCodeWhatsApp(nome: string, telefone: string): Promise<string> {
     if (!telefone) return '';
-    const texto = `${this.periodo.value} ${nome} ${this.mensagem.value || ''}`.trim();
+    const hora = new Date().getHours(); const saudacao = hora > 4 && hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite'; const texto = `${saudacao} ${nome} ${this.mensagem.value || ''}`.trim();
     const url = `https://wa.me/${telefone}?text=${encodeURIComponent(texto)}`;
     try {
       const QRCodeModule = await import('qrcode');
@@ -683,12 +690,11 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     return {
       versao: 1,
       exportadoEm: new Date().toISOString(),
-      leads: this.dataSource.data.map(({ id, nome, telefone, enviado, ligacaoRealizada, ligacoesCount, cor, observacao }) => ({
+      leads: this.dataSource.data.map(({ id, nome, telefone, enviado, ligacoesCount, cor, observacao }) => ({
         id,
         nome,
         telefone,
         enviado,
-        ligacaoRealizada,
         ligacoesCount: ligacoesCount || 0,
         cor: cor || 'cinza',
         observacao: observacao || ''
@@ -701,14 +707,12 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
       colunaContato: this.colunaContato.value,
       contatosColados: this.contatosColados.value,
       mensagemList: this.mensagemList(),
-      periodo: this.periodo.value,
       paginacao: this.paginacaoSalva,
       exibirQrCode: this.exibirQrCode(),
       tando: this.tando(),
       ligacao: this.ligacao(),
       de: this.de(),
       ultimoContato: this.ultimoContato(),
-      mensagemIndex: this.mensagemIndex(),
       historicoArquivos: this.historicoArquivos(),
       genero: this.genero.value
     };
@@ -726,7 +730,6 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     if (estado.nomeEmpresaMensagem !== undefined) this.nomeEmpresaMensagem.setValue(estado.nomeEmpresaMensagem, { emitEvent: false });
     if (estado.colunaContato !== undefined) this.colunaContato.setValue(estado.colunaContato, { emitEvent: false });
     if (estado.contatosColados !== undefined) this.contatosColados.setValue(estado.contatosColados, { emitEvent: false });
-    if (estado.periodo !== undefined) this.periodo.setValue(estado.periodo, { emitEvent: false });
     if (estado.genero !== undefined) this.genero.setValue(estado.genero, { emitEvent: false });
     if (Array.isArray(estado.mensagemList)) {
       this.mensagemList.set(estado.mensagemList);
@@ -744,7 +747,6 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     if (estado.ligacao !== undefined) this.ligacao.set(estado.ligacao);
     if (estado.de !== undefined) this.de.set(estado.de);
     if (estado.ultimoContato !== undefined) this.ultimoContato.set(estado.ultimoContato);
-    if (estado.mensagemIndex !== undefined) this.mensagemIndex.set(estado.mensagemIndex);
     if (Array.isArray(estado.historicoArquivos)) this.historicoArquivos.set(estado.historicoArquivos);
 
     this.atualizarContagemCores();
@@ -807,7 +809,6 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     this.mostrarConfirmacao('Limpar todos os contatos e histórico?', () => {
       localStorage.removeItem(this.STORAGE_ESTADO_KEY);
       this.dataSource.data = [];
-      this.selectedFile.set(null);
       this.contatosColados.setValue('', { emitEvent: false });
       this.tando.set(0);
       this.ligacao.set(0);
@@ -859,9 +860,4 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  cortaTexto(texto: string): string {
-    if (!texto) return '';
-    const idx = texto.indexOf(' ');
-    return idx === -1 ? texto : texto.substring(0, idx + 4);
-  }
 }
