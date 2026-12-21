@@ -461,7 +461,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     lead.cor = cor;
     this.dataSource.data = [...this.dataSource.data];
     this.atualizarContagemCores();
-    this.aplicarFiltros();
+    this.aplicarFiltros(false);
     this.cdr.markForCheck();
     this.salvarEstadoLocalStorage();
   }
@@ -488,9 +488,20 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     };
   }
 
-  aplicarFiltros(): void {
+  aplicarFiltros(resetarPagina = true): void {
     this.dataSource.filter = JSON.stringify({ busca: this.filtroBusca(), cor: this.filtroCor(), status: this.filtroStatus() });
-    if (this.dataSource.paginator) this.dataSource.paginator.firstPage();
+    const paginator = this.dataSource.paginator;
+    if (!paginator) return;
+
+    if (resetarPagina) {
+      paginator.firstPage();
+    } else {
+      const total = this.dataSource.filteredData.length;
+      const maxPage = Math.max(0, Math.ceil(total / paginator.pageSize) - 1);
+      if (paginator.pageIndex > maxPage) {
+        paginator.pageIndex = maxPage;
+      }
+    }
   }
 
   onBuscaChange(valor: string): void {
@@ -750,7 +761,7 @@ export class OutboundOffer implements OnInit, OnDestroy, AfterViewInit {
     if (Array.isArray(estado.historicoArquivos)) this.historicoArquivos.set(estado.historicoArquivos);
 
     this.atualizarContagemCores();
-    this.aplicarFiltros();
+    this.aplicarFiltros(false);
     this.cdr.markForCheck();
   }
 
