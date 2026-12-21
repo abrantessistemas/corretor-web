@@ -1,514 +1,708 @@
-<header class="list-header vibrant-header">
-    <div class="header-main">
-        <div class="title-group">
-            <h1 class="color-text-inver">Oferta Ativa</h1>
-            <p class="color-text-inver">Envio de mensagens automatizado, rápido e eficiente.</p>
+<!-- Hidden file inputs shared across Desktop & Mobile -->
+<input type="file" #fileInput class="sr-only" (change)="onFileSelected($event)" accept=".csv,.xlsx,.txt" />
+<input type="file" #backupInput class="sr-only" (change)="importarBackup($event)" accept=".json,application/json" />
+
+<div class="oa-shell" [class.is-mobile]="isMobile()">
+  <!-- Sticky Glass Top Bar (Apple HIG style) -->
+  <header class="oa-header">
+    <div class="oa-header-inner">
+      <div class="oa-brand">
+        <div class="oa-logo" [class.is-playing]="iniciado() && !pausado()" [class.is-paused]="iniciado() && pausado()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 2 11 13" />
+            <path d="m22 2-7 20-4-9-9-4 20-7z" />
+          </svg>
         </div>
-    </div>
-</header>
-
-<mat-accordion multi class="config-accordion">
-    <!-- Painel de Configurações -->
-    <mat-expansion-panel class="custom-panel">
-        <mat-expansion-panel-header>
-            <mat-panel-title class="panel-title-custom">
-                <div class="header-icon-badge">
-                    <mat-icon>settings</mat-icon>
-                </div>
-                @if(!isMobile()) {
-                <span>Configurações</span>
-                <mat-icon class="iconSetting">
-                    @if (iniciado() && !pausado()) {
-                    play_circle
-                    } @else if (iniciado() && pausado()) {
-                    pause_circle
-                    } @else {
-                    stop_circle
-                    }
-                </mat-icon>
-                }
-                <mat-panel-description class="panel-metrics-desc">
-                    <div class="metrics-badges">
-                        @if(isMobile()){
-                        <span class="badge-item"><mat-icon inline>phone</mat-icon> {{ ligacao() }}</span>
-                        }
-                        <span class="badge-item"><mat-icon inline>message</mat-icon> {{ tando() }}</span>
-                        <span class="badge-item total-badge">Total: {{ de() }}</span>
-                        @if(!isMobile()) {
-                        <span class="color-summary-pills" aria-label="Resumo por cor">
-                            <span class="summary-dot-pill"><i class="dot" style="background:#94A3B8"></i>{{
-                                contagemCores().cinza }}</span>
-                            <span class="summary-dot-pill"><i class="dot" style="background:#22C55E"></i>{{
-                                contagemCores().verde }}</span>
-                            <span class="summary-dot-pill"><i class="dot" style="background:#1b3bf3"></i>{{
-                                contagemCores().azul }}</span>
-                            <span class="summary-dot-pill"><i class="dot" style="background:#EAB308"></i>{{
-                                contagemCores().amarelo }}</span>
-                            <span class="summary-dot-pill"><i class="dot" style="background:#EF4444"></i>{{
-                                contagemCores().vermelho }}</span>
-                        </span>
-                        }
-                    </div>
-                </mat-panel-description>
-            </mat-panel-title>
-        </mat-expansion-panel-header>
-
-        <div class="config-split-layout" [class.desktop-split]="!isMobile()">
-            <div class="config-grid">
-                @if(!isMobile()) {
-                <label class="checkbox-wrapper qr-toggle">
-                    <input type="checkbox" [checked]="exibirQrCode()" (change)="toggleQrCode()" />
-                    <span>Exibir QR Code na Tabela</span>
-                </label>
-                }
-
-                <div class="form-row">
-                    @if(!isMobile()){
-                    <mat-form-field appearance="outline" class="flex-field">
-                        <mat-label>Coluna Nome</mat-label>
-                        <input matInput type="number" [formControl]="colunaNome" min="1" />
-                    </mat-form-field>
-
-                    <mat-form-field appearance="outline" class="flex-field">
-                        <mat-label>Coluna Contato</mat-label>
-                        <input matInput type="number" [formControl]="colunaContato" min="2" />
-                    </mat-form-field>
-                    }
-
-                    <mat-form-field appearance="outline" class="flex-field">
-                        <mat-label>Gênero</mat-label>
-                        <mat-select [formControl]="genero">
-                            <mat-option value="M">Masculino</mat-option>
-                            <mat-option value="F">Feminio</mat-option>
-                        </mat-select>
-                    </mat-form-field>
-
-                    <mat-form-field appearance="outline" class="flex-field">
-                        <mat-label>Seu Nome de corretor</mat-label>
-                        <input matInput type="text" [formControl]="nomeMensagem" />
-                    </mat-form-field>
-
-                    <mat-form-field appearance="outline" class="flex-field">
-                        <mat-label>Nome da empresa</mat-label>
-                        <input matInput type="text" [formControl]="nomeEmpresaMensagem" />
-                    </mat-form-field>
-                </div>
-
-                @if(!isMobile()){
-                <div class="player-config-inline-bar">
-                    <mat-form-field appearance="outline" class="interval-field">
-                        <mat-label>Intervalo (s)</mat-label>
-                        <input matInput type="number" [formControl]="intervalo" min="5" />
-                    </mat-form-field>
-
-                    <div class="player-controls">
-                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-rewind"
-                            (click)="voltarTodos()" title="Voltar Todos">
-                            <mat-icon>fast_rewind</mat-icon>
-                        </button>
-                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-prev"
-                            (click)="voltarUm()" title="Voltar contato anterior">
-                            <mat-icon>skip_previous</mat-icon>
-                        </button>
-                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-play"
-                            (click)="play()" [disabled]="dataSource.data.length === 0 || iniciado() && !pausado()"
-                            title="Play">
-                            <mat-icon>play_arrow</mat-icon>
-                        </button>
-                        <button mat-mini-fab class="player-btn-stop" (click)="stop()"
-                            [disabled]="dataSource.data.length === 0 || !iniciado() " title="Stop">
-                            <mat-icon>stop</mat-icon>
-                        </button>
-                        <button mat-mini-fab class="player-btn-pause" (click)="pause()"
-                            [disabled]="dataSource.data.length === 0 || !iniciado() || pausado()" title="Pause">
-                            <mat-icon>pause</mat-icon>
-                        </button>
-                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-skip"
-                            (click)="pularContato()" title="Pular próximo contato">
-                            <mat-icon>u_turn_right</mat-icon>
-                        </button>
-                        <button [disabled]="dataSource.data.length === 0" mat-mini-fab class="player-btn-next"
-                            (click)="pularTodos()" title="Avançar todos contato">
-                            <mat-icon>fast_forward</mat-icon>
-                        </button>
-                    </div>
-
-
-                    <div class="backup-actions-bar">
-                        <input type="file" #backupInput (change)="importarBackup($event)"
-                            accept=".json,application/json" style="display: none" />
-
-                        <button mat-stroked-button type="button" (click)="exportarBackup()"
-                            title="Baixar backup completo de todos os dados para outro computador">
-                            <mat-icon>cloud_download</mat-icon>
-                            <span>Exportar Backup (.json)</span>
-                        </button>
-
-                        <button mat-stroked-button color="primary" type="button" (click)="backupInput.click()"
-                            title="Carregar backup completo de outro computador">
-                            <mat-icon>restore</mat-icon>
-                            <span>Restaurar Backup</span>
-                        </button>
-                    </div>
-                </div>
-                }
-
-                <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Mensagens Pré-definidas</mat-label>
-                    <mat-select [formControl]="mensagens" (selectionChange)="onMensagemSelecionada($event.value)">
-                        <mat-select-trigger>
-                            <span class="additional-selection">
-                                {{ mensagens.value ? (mensagens.value.titulo || mensagens.value) :
-                                'Selecione uma mensagem pronta' }}
-                            </span>
-                        </mat-select-trigger>
-
-                        @for (item of mensagemList(); track $index) {
-                        <mat-option [value]="item" class="option-with-action" hidden>
-                            <span class="option-text">{{ item.titulo || item }}</span>
-                        </mat-option>
-                        }
-                    </mat-select>
-                </mat-form-field>
-
-                <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Mensagem para Envio</mat-label>
-                    <textarea matInput [formControl]="mensagem" rows="4"
-                        placeholder="Escreva sua mensagem personalizada..."></textarea>
-                </mat-form-field>
-
-                <div class="paste-contacts-container">
-                    <mat-form-field appearance="outline" class="full-width">
-                        <mat-label>Colar Contatos (Nome, Telefone)</mat-label>
-                        <textarea matInput [formControl]="contatosColados" rows="5"></textarea>
-                    </mat-form-field>
-
-                    <div class="paste-actions">
-                        <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv, .xlsx, .txt"
-                            style="display: none" />
-
-                        <button mat-flat-button color="primary" class="upload-btn"
-                            [disabled]="carregandoArquivo() || !contatosColados.value.trim()"
-                            (click)="carregarContatosColados()">
-                            @if (carregandoArquivo()) {
-                            <span class="css-spinner sm"></span>
-                            <span>Processando contatos...</span>
-                            } @else {
-                            <span>
-                                <mat-icon>playlist_add</mat-icon>
-                                @if(!isMobile()){
-                                Carregar Contatos
-                                }
-                            </span>
-                            }
-                        </button>
-
-                        <button mat-stroked-button color="warn" class="upload-btn"
-                            [disabled]="carregandoArquivo() || !contatosColados.value"
-                            (click)="limparContatosColados()">
-                            <mat-icon>clear</mat-icon>
-                            Limpar
-                        </button>
-                    </div>
-                </div>
-                @if(isMobile()){
-                <div class="backup-actions-bar">
-                    <input type="file" #backupInput (change)="importarBackup($event)" accept=".json,application/json"
-                        style="display: none" />
-
-                    <button mat-stroked-button type="button" (click)="exportarBackup()"
-                        title="Baixar backup completo de todos os dados para outro computador">
-                        <mat-icon>cloud_download</mat-icon>
-                        @if(!isMobile()){
-                        <span>Exportar Backup (.json)</span>
-                        }
-                    </button>
-
-                    <button mat-stroked-button color="primary" type="button" (click)="backupInput.click()"
-                        title="Carregar backup completo de outro computador">
-                        <mat-icon>restore</mat-icon>
-                        @if(!isMobile()){
-                        <span>Restaurar Backup</span>
-                        }
-                    </button>
-                </div>
-                }
-            </div>
-
-            @if(!isMobile()) {
-            <aside class="file-history-panel" aria-label="Histórico de arquivos enviados">
-                <div class="file-history-header">
-                    <div class="file-history-title">
-                        <mat-icon>history</mat-icon>
-                        <span>Histórico de Arquivos</span>
-                    </div>
-
-                    <button mat-flat-button color="primary" class="history-upload-btn" [disabled]="carregandoArquivo()"
-                        (click)="fileInput.click()">
-                        <mat-icon>upload_file</mat-icon>
-                        <span>Enviar Arquivo</span>
-                    </button>
-                </div>
-
-                <div class="file-history-list">
-                    @for (item of historicoArquivos(); track $index) {
-                    <div class="file-history-item clickable" (click)="restaurarHistorico(item)"
-                        title="Clique para recarregar esta lista">
-                        <div class="file-history-name">
-                            <mat-icon color="primary">description</mat-icon>
-                            <span [title]="item.nome">{{ item.nome }}</span>
-                            <button mat-icon-button type="button" class="history-delete-btn"
-                                (click)="removerHistorico($index, $event)" title="Remover do histórico">
-                                <mat-icon>close</mat-icon>
-                            </button>
-                        </div>
-                        <div class="file-history-meta">
-                            <span class="meta-badge">
-                                <mat-icon inline>group</mat-icon>
-                                {{ item.quantidadeContatos }} contatos
-                            </span>
-                            <span class="meta-date">
-                                <mat-icon inline>calendar_today</mat-icon>
-                                {{ formatarData(item.data) }}
-                            </span>
-                        </div>
-                    </div>
-                    } @empty {
-                    <div class="file-history-empty">
-                        <mat-icon>folder_open</mat-icon>
-                        <p>Nenhum arquivo enviado ainda.</p>
-                    </div>
-                    }
-                </div>
-            </aside>
+        <div class="oa-brand-text">
+          <h1>Oferta Ativa</h1>
+          <p class="oa-subtitle">
+            <span class="status-dot" [class.live]="iniciado() && !pausado()" [class.paused]="iniciado() && pausado()"></span>
+            <span>{{ statusTexto() }}</span>
+            @if (ultimoContato()) {
+              <span class="oa-sep">·</span>
+              <span class="oa-last">Último: {{ ultimoContato() }}</span>
             }
+          </p>
         </div>
-    </mat-expansion-panel>
+      </div>
 
-    <!-- Painel de Lista de Contatos -->
-    <mat-expansion-panel class="custom-panel" expanded>
-        <mat-expansion-panel-header>
-            <mat-panel-title class="panel-title-custom">
-                <div class="header-icon-badge">
-                    <mat-icon>toc</mat-icon>
-                </div>
-                @if(!isMobile()) {<span>Contatos</span>}
-            </mat-panel-title>
-        </mat-expansion-panel-header>
-
-        <div class="contacts-toolbar">
-            <div class="toolbar-search-row">
-                <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
-                    <mat-icon matPrefix>search</mat-icon>
-                    <input matInput [value]="filtroBusca()" (input)="onBuscaChange($any($event.target).value)"
-                        placeholder="Buscar nome, telefone ou nota..." />
-                    @if (filtroBusca()) {
-                    <button matSuffix mat-icon-button type="button" (click)="onBuscaChange('')"
-                        aria-label="Limpar busca">
-                        <mat-icon>close</mat-icon>
-                    </button>
-                    }
-                </mat-form-field>
-
-                <div class="toolbar-actions">
-                    <button mat-flat-button color="primary" type="button" class="next-queue-btn"
-                        [disabled]="dataSource.filteredData.length === 0" (click)="chamarProximo()"
-                        title="Atalho: Alt + N">
-                        <mat-icon>send</mat-icon>
-                        <span>Chamar Próximo</span>
-                    </button>
-
-                    <button mat-stroked-button type="button" class="export-csv-btn"
-                        [disabled]="dataSource.data.length === 0" (click)="exportarCsv()">
-                        <mat-icon>download</mat-icon>
-                        <span>Exportar CSV</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="toolbar-filters-row">
-                <div class="color-filter-group" role="group" aria-label="Filtrar por cor">
-                    <button type="button" class="filter-pill" [class.active]="filtroCor() === 'todas'"
-                        (click)="selecionarFiltroCor('todas')">
-                        Todas ({{ de() }})
-                    </button>
-                    @for (cor of colorOptions; track cor) {
-                    <button type="button" class="filter-pill color-pill" [class.active]="filtroCor() === cor"
-                        (click)="selecionarFiltroCor(cor)" [attr.aria-label]="'Filtrar ' + cor">
-                        <span class="filter-dot" [style.background-color]="getCorHex(cor)"></span>
-                        <span>{{ contagemCores()[cor] }}</span>
-                    </button>
-                    }
-                </div>
-
-                <div class="status-filter-group" role="group" aria-label="Filtrar por status">
-                    <button type="button" class="filter-pill" [class.active]="filtroStatus() === 'todos'"
-                        (click)="selecionarFiltroStatus('todos')">Todos</button>
-                    <button type="button" class="filter-pill" [class.active]="filtroStatus() === 'pendentes'"
-                        (click)="selecionarFiltroStatus('pendentes')">Pendentes</button>
-                    <button type="button" class="filter-pill" [class.active]="filtroStatus() === 'contatados'"
-                        (click)="selecionarFiltroStatus('contatados')">Contatados</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="table-responsive-wrapper">
-            @if (carregandoArquivo()) {
-            <div class="table-loading-overlay">
-                <span class="css-spinner lg"></span>
-                <span>Carregando dados dos leads...</span>
-            </div>
-            }
-
-            <table mat-table [dataSource]="dataSource" class="responsive-card-table">
-                @for (col of columns; track col.key) {
-                <ng-container [matColumnDef]="col.key">
-                    <th mat-header-cell *matHeaderCellDef class="title-table"> {{ col.label }} </th>
-
-                    <td mat-cell *matCellDef="let element" [attr.data-label]="col.label">
-                        @switch (col.key) {
-                        @case ('nome') {
-                        <div class="lead-profile">
-                            @if (!exibirQrCode()) {
-                            @if(isMobile()){
-                            <button mat-mini-fab class="whatsapp-action-btn" [disabled]="element.enviado"
-                                (click)="chamarAgora(element, false)"
-                                [title]="element.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
-                                @if (element.enviado) {
-                                <mat-icon>check</mat-icon>
-                                } @else {
-                                <i class="fa fa-whatsapp"></i>
-                                }
-                            </button>
-                            }@else {
-                            <div class="lead-avatar" [class.avatar-enviado]="element.enviado">
-                                {{ element.nome ? element.nome.charAt(0).toUpperCase() : '?' }}
-                            </div>
-                            }
-                            <div class="lead-info">
-                                <span class="lead-name">{{ isMobile() ? element.nome.substring(0,21) : element.nome
-                                    }}</span>
-                                @if (element.enviado) {
-                                <span class="status-badge">Contato Realizado</span>
-                                }
-                                @if (element.observacao) {
-                                <span class="lead-note-badge">{{ element.observacao }}</span>
-                                }
-                                @if (editingNoteId() === element.id) {
-                                <div class="inline-note-editor">
-                                    <div class="quick-tags">
-                                        @for (tag of tagsRapidas; track tag) {
-                                        <button type="button" class="quick-tag-btn" (click)="aplicarTagNota(tag)">{{ tag
-                                            }}</button>
-                                        }
-                                    </div>
-                                    <div class="note-input-row">
-                                        <input type="text" class="note-input" [value]="notaDraft()"
-                                            (input)="notaDraft.set($any($event.target).value)"
-                                            (keydown.enter)="salvarNota(element)" placeholder="Anotação rápida..." />
-                                        <button type="button" mat-icon-button color="primary"
-                                            (click)="salvarNota(element)" title="Salvar anotação">
-                                            <mat-icon>check</mat-icon>
-                                        </button>
-                                    </div>
-                                </div>
-                                }
-                            </div>
-                            }
-                            @if (exibirQrCode()) {
-                            <div class="qrcode-container-cell">
-                                @if (element.qrCode) {
-                                <img [src]="element.qrCode" alt="QR Code WhatsApp" class="qr-img" />
-                                } @else {
-                                <span class="css-spinner md"></span>
-                                }
-                            </div>
-                            }
-                        </div>
-                        }
-
-                        @case ('acoes') {
-                        @if (!exibirQrCode()) {
-                        <div class="action-buttons">
-                            <mat-select class="color-circle-select" panelClass="color-circle-panel"
-                                [value]="element.cor || 'cinza'"
-                                (selectionChange)="selecionarCor(element, $event.value)"
-                                [attr.aria-label]="'Cor selecionada: ' + (element.cor || 'cinza')">
-                                <mat-select-trigger>
-                                    <span class="color-circle" [style.background-color]="getCorHex(element.cor)"></span>
-                                </mat-select-trigger>
-                                @for (cor of colorOptions; track cor) {
-                                <mat-option [value]="cor" [attr.aria-label]="cor" class="color-circle-option">
-                                    <span class="color-circle" [style.background-color]="getCorHex(cor)"></span>
-                                </mat-option>
-                                }
-                            </mat-select>
-
-                            @if(!isMobile()){
-                            <button mat-mini-fab class="whatsapp-action-btn" [disabled]="element.enviado"
-                                (click)="chamarAgora(element, false)"
-                                [title]="element.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
-                                @if (element.enviado) {
-                                <mat-icon>check</mat-icon>
-                                } @else {
-                                <i class="fa fa-whatsapp"></i>
-                                }
-                            </button>
-                            }
-                            @if(isMobile()){
-                            <button mat-icon-button class="phone-button" [disabled]="!element.telefone"
-                                (click)="ligarAgora(element)" title="Ligar para o contato">
-                                <mat-icon>call</mat-icon>
-                                @if (element.ligacoesCount) {
-                                <span class="call-badge">{{ element.ligacoesCount }}</span>
-                                }
-                            </button>
-                            }
-                            <button mat-icon-button type="button" class="note-action-btn"
-                                (click)="abrirEdicaoNota(element)" title="Anotação rápida">
-                                <mat-icon>{{ element.observacao ? 'sticky_note_2' : 'note_add' }}</mat-icon>
-                            </button>
-                        </div>
-                        }
-                        }
-                        @default {
-                        {{ element[col.key] }}
-                        }
-                        }
-                    </td>
-                </ng-container>
-                }
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="lead-row"
-                    [class.lead-enviado]="row.enviado"></tr>
-
-                <tr class="mat-row" *matNoDataRow>
-                    <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
-                        <div class="empty-state">
-                            <mat-icon>folder_open</mat-icon>
-                            <p>Nenhum lead encontrado. Carregue um arquivo CSV ou cole os contatos para iniciar.</p>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-
-            <mat-paginator [pageSizeOptions]="[5, 10, 20, 50, 75, 100, 150, 200, 250, 300]" (page)="onPageChange($event)"
-                showFirstLastButtons aria-label="Selecione a página de leads">
-            </mat-paginator>
-        </div>
-        @if(isMobile()){
-        <br />
-        <br />
+      <!-- Compact Metrics Pills -->
+      <div class="oa-metrics" aria-label="Resumo da campanha">
+        @if (isMobile()) {
+          <div class="metric-pill" title="Ligações realizadas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <strong>{{ ligacao() }}</strong>
+          </div>
         }
-    </mat-expansion-panel>
-</mat-accordion>
+        <div class="metric-pill" title="Mensagens enviadas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <strong>{{ tando() }}</strong>
+          <span class="metric-total">/ {{ de() }}</span>
+        </div>
+
+        @if (!isMobile()) {
+          <div class="metric-pill color-strip" aria-label="Resumo por cor">
+            @for (cor of colorOptions; track cor) {
+              <button
+                type="button"
+                class="mini-dot-btn"
+                [class.selected]="filtroCor() === cor"
+                [title]="colorLabels[cor] + ': ' + contagemCores()[cor]"
+                (click)="selecionarFiltroCor(filtroCor() === cor ? 'todas' : cor)">
+                <i class="dot" [style.background]="getCorHex(cor)"></i>
+                <span>{{ contagemCores()[cor] }}</span>
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="settings-toggle-btn"
+            [class.active]="settingsOpen()"
+            (click)="toggleSettings()"
+            [attr.aria-expanded]="settingsOpen()"
+            title="Abrir ou recolher configurações">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Configurações</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Hairline Progress Bar -->
+    <div class="oa-progress-track" role="progressbar" [attr.aria-valuenow]="progressoPercent()" aria-valuemin="0" aria-valuemax="100">
+      <div class="oa-progress-fill" [style.width.%]="progressoPercent()"></div>
+    </div>
+  </header>
+
+  <!-- Mobile Segmented Navigation -->
+  @if (isMobile()) {
+    <nav class="mobile-segmented" aria-label="Seções">
+      <button type="button" [class.active]="activeTab() === 'contatos'" (click)="activeTab.set('contatos')">
+        Contatos
+        <span class="seg-badge">{{ totalPendentes() }}</span>
+      </button>
+      <button type="button" [class.active]="activeTab() === 'config'" (click)="activeTab.set('config')">
+        Ajustes
+      </button>
+      <button type="button" [class.active]="activeTab() === 'historico'" (click)="activeTab.set('historico')">
+        Listas
+        @if (historicoArquivos().length > 0) {
+          <span class="seg-badge muted">{{ historicoArquivos().length }}</span>
+        }
+      </button>
+    </nav>
+  }
+
+  <main class="oa-main">
+    <!-- DESKTOP: Always-available Collapsible Settings & History Panel -->
+    @if (!isMobile()) {
+      <section class="oa-surface config-drawer" [class.is-collapsed]="!settingsOpen()" aria-label="Configurações e Histórico">
+        <button type="button" class="config-drawer-header" (click)="toggleSettings()" [attr.aria-expanded]="settingsOpen()">
+          <div class="config-drawer-title">
+            <span class="config-icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <div class="config-title-copy">
+              <strong>Painel de Configurações</strong>
+              <span>Personalização, mensagem, importação e histórico de arquivos</span>
+            </div>
+          </div>
+          <span class="config-chevron" [class.open]="settingsOpen()" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </button>
+
+        @if (settingsOpen()) {
+        <div class="config-drawer-body">
+        <div class="config-split">
+          <div class="config-col">
+            <!-- Profile & CSV Columns -->
+            <div class="config-section">
+              <div class="section-head">
+                <h2>Personalização</h2>
+                <label class="ios-switch" title="Exibir QR Code na tabela">
+                  <span>QR Code na tabela</span>
+                  <input type="checkbox" [checked]="exibirQrCode()" (change)="toggleQrCode()" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="field-grid cols-5">
+                <label class="oa-field">
+                  <span>Col. Nome</span>
+                  <input type="number" min="1" [formControl]="colunaNome" />
+                </label>
+                <label class="oa-field">
+                  <span>Col. Contato</span>
+                  <input type="number" min="2" [formControl]="colunaContato" />
+                </label>
+                <label class="oa-field">
+                  <span>Gênero</span>
+                  <select [formControl]="genero">
+                    <option value="">Padrão</option>
+                    <option value="M">Masculino</option>
+                    <option value="F">Feminino</option>
+                  </select>
+                </label>
+                <label class="oa-field span-2">
+                  <span>Seu nome (corretor)</span>
+                  <input type="text" [formControl]="nomeMensagem" placeholder="Ex.: Maria Silva" />
+                </label>
+                <label class="oa-field span-full">
+                  <span>Nome da empresa</span>
+                  <input type="text" [formControl]="nomeEmpresaMensagem" placeholder="Ex.: Imobiliária Nova" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Message Editor & Templates -->
+            <div class="config-section">
+              <div class="section-head">
+                <h2>Mensagem</h2>
+                <div class="head-actions">
+                  <button type="button" class="btn-ghost sm" (click)="showPreview.set(!showPreview())">
+                    {{ showPreview() ? 'Ocultar prévia' : 'Ver prévia' }}
+                  </button>
+                  <button type="button" class="btn-ghost sm" (click)="adicionarMensagem()" title="Salvar texto atual na lista">
+                    + Salvar modelo
+                  </button>
+                </div>
+              </div>
+
+              <label class="oa-field">
+                <span>Modelos pré-definidos</span>
+                <select (change)="onMensagemIndexSelected($any($event.target).value)">
+                  <option value="">Selecione uma mensagem pronta…</option>
+                  @for (item of mensagemList(); track $index) {
+                    <option [value]="getTemplateValue($index)">{{ getTemplateLabel(item) }}</option>
+                  }
+                </select>
+              </label>
+
+              <label class="oa-field">
+                <span>Texto para envio</span>
+                <textarea rows="3" [formControl]="mensagem" placeholder="Escreva sua mensagem personalizada..."></textarea>
+              </label>
+
+              @if (showPreview() && previewMensagem()) {
+                <div class="wa-preview">
+                  <span class="wa-preview-label">Prévia WhatsApp</span>
+                  <p>{{ previewMensagem() }}</p>
+                </div>
+              }
+            </div>
+
+            <!-- Paste Contacts -->
+            <div class="config-section">
+              <div class="section-head">
+                <h2>Colar contatos</h2>
+                <span class="hint">Nome, Telefone (um por linha)</span>
+              </div>
+              <textarea class="oa-textarea" rows="3" [formControl]="contatosColados" placeholder="João Silva, 11999999999&#10;Maria Souza; 11988888888"></textarea>
+              <div class="inline-actions">
+                <button type="button" class="btn-primary" [disabled]="carregandoArquivo() || !canPasteLoad()" (click)="carregarContatosColados()">
+                  @if (carregandoArquivo()) {
+                    <span class="spinner sm"></span>
+                    Processando…
+                  } @else {
+                    Carregar contatos
+                  }
+                </button>
+                <button type="button" class="btn-secondary" [disabled]="carregandoArquivo() || !canPasteClear()" (click)="limparContatosColados()">
+                  Limpar
+                </button>
+              </div>
+            </div>
+
+            <!-- Backup & Reset -->
+            <div class="config-footer-actions">
+              <div class="inline-actions">
+                <button type="button" class="btn-secondary sm" (click)="exportarBackup()">Exportar Backup (.json)</button>
+                <button type="button" class="btn-secondary sm" (click)="backupInput.click()">Restaurar Backup</button>
+              </div>
+              <button type="button" class="btn-danger-ghost sm" (click)="limparEstado()">Limpar tudo</button>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: File Dropzone & History -->
+          <aside class="history-col" aria-label="Histórico de arquivos">
+            <div
+              class="dropzone"
+              [class.drag-active]="dragActive()"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event)"
+              (click)="fileInput.click()">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <strong>Enviar arquivo</strong>
+              <span>Arraste ou clique (.csv, .xlsx, .txt)</span>
+            </div>
+
+            <div class="history-header">
+              <span>Histórico</span>
+              <span class="count-chip">{{ historicoArquivos().length }}/12</span>
+            </div>
+
+            <div class="history-list">
+              @for (item of historicoArquivos(); track item.id) {
+                <div class="history-item" (click)="restaurarHistorico(item)" title="Clique para recarregar esta lista">
+                  <div class="history-item-top">
+                    <span class="history-name" [title]="item.nome">{{ item.nome }}</span>
+                    <button type="button" class="history-del" (click)="removerHistorico($index, $event)" aria-label="Remover">
+                      ×
+                    </button>
+                  </div>
+                  <div class="history-meta">
+                    <span class="meta-pill">{{ item.quantidadeContatos }} contatos</span>
+                    <span>{{ formatarData(item.data) }}</span>
+                  </div>
+                </div>
+              } @empty {
+                <p class="history-empty">Nenhum arquivo enviado ainda.</p>
+              }
+            </div>
+          </aside>
+        </div>
+        </div>
+        }
+      </section>
+    }
+
+    <!-- MOBILE: Config Tab -->
+    @if (isMobile() && activeTab() === 'config') {
+      <section class="oa-surface mobile-card-stack" aria-label="Ajustes">
+        <div class="config-section">
+          <h2>Personalização</h2>
+          <div class="field-grid cols-1">
+            <label class="oa-field">
+              <span>Gênero</span>
+              <select [formControl]="genero">
+                <option value="">Padrão</option>
+                <option value="M">Masculino</option>
+                <option value="F">Feminino</option>
+              </select>
+            </label>
+            <label class="oa-field">
+              <span>Seu nome (corretor)</span>
+              <input type="text" [formControl]="nomeMensagem" placeholder="Ex.: Maria Silva" />
+            </label>
+            <label class="oa-field">
+              <span>Nome da empresa</span>
+              <input type="text" [formControl]="nomeEmpresaMensagem" placeholder="Ex.: Imobiliária Nova" />
+            </label>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <div class="section-head">
+            <h2>Mensagem</h2>
+            <button type="button" class="btn-ghost sm" (click)="adicionarMensagem()">+ Salvar</button>
+          </div>
+          <label class="oa-field">
+            <span>Modelos prontos</span>
+            <select (change)="onMensagemIndexSelected($any($event.target).value)">
+              <option value="">Selecione uma mensagem…</option>
+              @for (item of mensagemList(); track $index) {
+                <option [value]="getTemplateValue($index)">{{ getTemplateLabel(item) }}</option>
+              }
+            </select>
+          </label>
+          <label class="oa-field">
+            <span>Texto para envio</span>
+            <textarea rows="4" [formControl]="mensagem" placeholder="Escreva sua mensagem personalizada..."></textarea>
+          </label>
+          @if (previewMensagem()) {
+            <div class="wa-preview">
+              <span class="wa-preview-label">Prévia WhatsApp</span>
+              <p>{{ previewMensagem() }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="config-section">
+          <h2>Importar contatos</h2>
+          <button type="button" class="btn-secondary full" [disabled]="carregandoArquivo()" (click)="fileInput.click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Enviar CSV / TXT / XLSX
+          </button>
+          <textarea class="oa-textarea" rows="4" [formControl]="contatosColados" placeholder="Ou cole aqui: Nome, Telefone"></textarea>
+          <div class="inline-actions">
+            <button type="button" class="btn-primary flex-1" [disabled]="carregandoArquivo() || !canPasteLoad()" (click)="carregarContatosColados()">
+              Carregar
+            </button>
+            <button type="button" class="btn-secondary" [disabled]="carregandoArquivo() || !canPasteClear()" (click)="limparContatosColados()">
+              Limpar
+            </button>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <h2>Backup</h2>
+          <div class="inline-actions">
+            <button type="button" class="btn-secondary flex-1" (click)="exportarBackup()">Exportar .json</button>
+            <button type="button" class="btn-secondary flex-1" (click)="backupInput.click()">Restaurar</button>
+          </div>
+          <button type="button" class="btn-danger-ghost full" (click)="limparEstado()">Limpar todos os dados</button>
+        </div>
+      </section>
+    }
+
+    <!-- MOBILE: History Tab -->
+    @if (isMobile() && activeTab() === 'historico') {
+      <section class="oa-surface mobile-card-stack" aria-label="Listas salvas">
+        <div class="section-head">
+          <h2>Histórico de arquivos</h2>
+          <button type="button" class="btn-primary sm" (click)="fileInput.click()">+ Novo</button>
+        </div>
+        <div class="history-list">
+          @for (item of historicoArquivos(); track item.id) {
+            <div class="history-item" (click)="restaurarHistorico(item)">
+              <div class="history-item-top">
+                <span class="history-name">{{ item.nome }}</span>
+                <button type="button" class="history-del" (click)="removerHistorico($index, $event)" aria-label="Remover">×</button>
+              </div>
+              <div class="history-meta">
+                <span class="meta-pill">{{ item.quantidadeContatos }} contatos</span>
+                <span>{{ formatarData(item.data) }}</span>
+              </div>
+            </div>
+          } @empty {
+            <div class="empty-inline">
+              <p>Nenhum arquivo salvo ainda.</p>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- CONTACTS WORKSPACE (Desktop always, Mobile on 'contatos' tab) -->
+    @if (!isMobile() || activeTab() === 'contatos') {
+      <!-- Desktop Auto-Sender Player Bar (Apple Music / Dynamic Island inspired) -->
+      @if (!isMobile()) {
+        <section class="player-island" [class.is-active]="iniciado() && !pausado()" aria-label="Controles de disparo automático">
+          <div class="player-left">
+            <label class="interval-pill" title="Intervalo em segundos (mínimo 5)">
+              <span>Intervalo</span>
+              <input type="number" min="5" [formControl]="intervalo" />
+              <span>s</span>
+            </label>
+
+            <div class="player-controls">
+              <button type="button" class="p-btn" [disabled]="leads().length === 0" (click)="voltarTodos()" title="Reiniciar todos">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg>
+              </button>
+              <button type="button" class="p-btn" [disabled]="leads().length === 0 || tando() === 0" (click)="voltarUm()" title="Voltar último contato">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+
+              @if (iniciado() && !pausado()) {
+                <button type="button" class="p-btn p-main pause" (click)="pause()" title="Pausar">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+              } @else {
+                <button type="button" class="p-btn p-main play" [disabled]="leads().length === 0" (click)="play()" title="Iniciar disparo automático">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+              }
+
+              <button type="button" class="p-btn" [disabled]="leads().length === 0 || !iniciado()" (click)="stop()" title="Parar">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+              </button>
+              <button type="button" class="p-btn" [disabled]="leads().length === 0" (click)="pularContato()" title="Pular próximo contato">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="m6 18 8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+              <button type="button" class="p-btn" [disabled]="leads().length === 0" (click)="pularTodos()" title="Avançar todos">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="m4 18 8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="player-right">
+            <button type="button" class="btn-secondary sm" [disabled]="leads().length === 0" (click)="exportarCsv()">
+              Exportar CSV
+            </button>
+            <button
+              type="button"
+              class="btn-primary sm"
+              [disabled]="!hasPendingValidLead()"
+              (click)="chamarProximo()"
+              title="Atalho: Alt + N">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+              <span>Chamar Próximo</span>
+              <kbd>⌥N</kbd>
+            </button>
+          </div>
+        </section>
+      }
+
+      <!-- Search & Filter Bar -->
+      <section class="oa-surface contacts-card">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="search"
+              [value]="filtroBusca()"
+              (input)="onBuscaChange($any($event.target).value)"
+              placeholder="Buscar nome, telefone ou nota..." />
+            @if (filtroBusca()) {
+              <button type="button" class="search-clear" (click)="onBuscaChange('')" aria-label="Limpar busca">×</button>
+            }
+          </div>
+
+          <div class="filters-scroll">
+            <div class="segmented-sm" role="group" aria-label="Filtrar por status">
+              <button type="button" [class.active]="filtroStatus() === 'todos'" (click)="selecionarFiltroStatus('todos')">Todos</button>
+              <button type="button" [class.active]="filtroStatus() === 'pendentes'" (click)="selecionarFiltroStatus('pendentes')">Pendentes</button>
+              <button type="button" [class.active]="filtroStatus() === 'contatados'" (click)="selecionarFiltroStatus('contatados')">Contatados</button>
+            </div>
+
+            <div class="color-filter-pills" role="group" aria-label="Filtrar por cor">
+              <button type="button" class="pill" [class.active]="filtroCor() === 'todas'" (click)="selecionarFiltroCor('todas')">
+                Todas ({{ de() }})
+              </button>
+              @for (cor of colorOptions; track cor) {
+                <button
+                  type="button"
+                  class="pill dot-only"
+                  [class.active]="filtroCor() === cor"
+                  [title]="colorLabels[cor]"
+                  (click)="selecionarFiltroCor(cor)">
+                  <i class="dot" [style.background]="getCorHex(cor)"></i>
+                  <span>{{ contagemCores()[cor] }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="leads-list-wrap">
+          @if (carregandoArquivo()) {
+            <div class="loading-overlay">
+              <span class="spinner lg"></span>
+              <span>Carregando contatos…</span>
+            </div>
+          }
+
+          @if (paginatedLeads().length > 0) {
+            <ul class="leads-list" role="list">
+              @for (lead of paginatedLeads(); track lead.id) {
+                <li class="lead-row" [class.is-sent]="lead.enviado">
+                  <!-- QR Code View (Desktop) -->
+                  @if (exibirQrCode() && !isMobile()) {
+                    <div class="lead-qr-layout">
+                      <div class="qr-frame">
+                        @if (lead.qrCode) {
+                          <img [src]="lead.qrCode" [alt]="'QR Code para ' + lead.nome" />
+                        } @else {
+                          <span class="spinner md"></span>
+                        }
+                      </div>
+                      <div class="lead-qr-meta">
+                        <strong>{{ lead.nome }}</strong>
+                        <span>{{ formatarTelefoneVisual(lead.telefone) }}</span>
+                      </div>
+                    </div>
+                  } @else {
+                    <!-- Standard High-Craft Row -->
+                    <div class="lead-main">
+                      @if (isMobile()) {
+                        <button
+                          type="button"
+                          class="action-circle wa"
+                          [disabled]="lead.enviado || !lead.telefone"
+                          (click)="chamarAgora(lead, false)"
+                          [title]="lead.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
+                          @if (lead.enviado) {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                          } @else {
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12 2a10 10 0 0 0-8.6 15.1L2 22l5.05-1.32A10 10 0 1 0 12 2z"/></svg>
+                          }
+                        </button>
+                      } @else {
+                        <div class="avatar" [class.sent]="lead.enviado" [style.box-shadow]="'inset 0 0 0 2px ' + getCorHex(lead.cor) + '33'">
+                          {{ lead.nome ? lead.nome.charAt(0).toUpperCase() : '?' }}
+                        </div>
+                      }
+
+                      <div class="lead-info">
+                        <div class="lead-title-line">
+                          <span class="lead-name" [title]="lead.nome">{{ lead.nome }}</span>
+                          @if (lead.enviado) {
+                            <span class="badge-sent">Enviado</span>
+                          }
+                        </div>
+                        <div class="lead-sub-line">
+                          <span class="lead-phone">{{ formatarTelefoneVisual(lead.telefone) }}</span>
+                          @if (lead.observacao) {
+                            <span class="badge-note">{{ lead.observacao }}</span>
+                          }
+                        </div>
+
+                        <!-- Inline Note Editor -->
+                        @if (editingNoteId() === lead.id) {
+                          <div class="note-editor">
+                            <div class="quick-tags">
+                              @for (tag of tagsRapidas; track tag) {
+                                <button type="button" class="tag-chip" (click)="aplicarTagNota(tag)">{{ tag }}</button>
+                              }
+                            </div>
+                            <div class="note-input-row">
+                              <input
+                                type="text"
+                                [value]="notaDraft()"
+                                (input)="notaDraft.set($any($event.target).value)"
+                                (keydown.enter)="salvarNota(lead)"
+                                placeholder="Anotação rápida…" />
+                              <button type="button" class="btn-primary sm" (click)="salvarNota(lead)">Salvar</button>
+                              <button type="button" class="btn-ghost sm" (click)="fecharEdicaoNota()">Cancelar</button>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Actions Cluster -->
+                    <div class="lead-actions">
+                      <!-- Custom Color Tag Popover -->
+                      <div class="color-picker-wrap">
+                        <button
+                          type="button"
+                          class="color-trigger"
+                          [title]="'Cor: ' + colorLabels[lead.cor || 'cinza']"
+                          [attr.aria-expanded]="activeColorMenuId() === lead.id"
+                          (click)="toggleColorMenu(lead.id, $event)">
+                          <i class="dot lg" [style.background]="getCorHex(lead.cor)"></i>
+                        </button>
+
+                        @if (activeColorMenuId() === lead.id) {
+                          <div class="color-popover" role="menu" (click)="$event.stopPropagation()">
+                            @for (cor of colorOptions; track cor) {
+                              <button
+                                type="button"
+                                class="color-option"
+                                [class.selected]="(lead.cor || 'cinza') === cor"
+                                (click)="selecionarCor(lead, cor, $event)"
+                                [title]="colorLabels[cor]">
+                                <i class="dot lg" [style.background]="getCorHex(cor)"></i>
+                                <span>{{ colorLabels[cor] }}</span>
+                              </button>
+                            }
+                          </div>
+                        }
+                      </div>
+
+                      @if (isMobile()) {
+                        <button
+                          type="button"
+                          class="action-circle phone"
+                          [disabled]="!lead.telefone"
+                          (click)="ligarAgora(lead)"
+                          title="Ligar para o contato">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                          @if (lead.ligacoesCount) {
+                            <span class="call-badge">{{ lead.ligacoesCount }}</span>
+                          }
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          class="action-circle wa"
+                          [disabled]="lead.enviado || !lead.telefone"
+                          (click)="chamarAgora(lead, false)"
+                          [title]="lead.enviado ? 'Já contatado' : 'Chamar no WhatsApp'">
+                          @if (lead.enviado) {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                          } @else {
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12 2a10 10 0 0 0-8.6 15.1L2 22l5.05-1.32A10 10 0 1 0 12 2z"/></svg>
+                          }
+                        </button>
+                      }
+
+                      <button
+                        type="button"
+                        class="action-circle note"
+                        [class.has-note]="!!lead.observacao"
+                        (click)="abrirEdicaoNota(lead)"
+                        title="Anotação rápida">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                      </button>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <h3>Nenhum lead encontrado</h3>
+              @if (leads().length === 0) {
+                <p>Envie um arquivo CSV/TXT ou cole sua lista de contatos para começar.</p>
+                <div class="inline-actions center">
+                  <button type="button" class="btn-primary" (click)="fileInput.click()">Enviar arquivo</button>
+                  <button type="button" class="btn-secondary" (click)="isMobile() ? activeTab.set('config') : settingsOpen.set(true)">Colar contatos</button>
+                </div>
+              } @else {
+                <p>Ajuste a busca ou os filtros para visualizar mais contatos.</p>
+                <button type="button" class="btn-secondary" (click)="limparFiltros()">Limpar filtros</button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Lean Native Pagination -->
+        @if (filteredLeads().length > 0) {
+          <footer class="oa-pagination">
+            <label class="page-size-select">
+              <span>Por página</span>
+              <select [value]="pageSize()" (change)="setPageSize($any($event.target).value)">
+                @for (opt of pageSizeOptions; track opt) {
+                  <option [value]="opt">{{ opt }}</option>
+                }
+              </select>
+            </label>
+
+            <span class="page-range">{{ pageRangeLabel() }}</span>
+
+            <div class="page-nav">
+              <button type="button" class="page-btn" [disabled]="pageIndex() === 0" (click)="goToPage(0)" aria-label="Primeira página">«</button>
+              <button type="button" class="page-btn" [disabled]="pageIndex() === 0" (click)="goToPage(pageIndex() - 1)" aria-label="Página anterior">‹</button>
+              <button type="button" class="page-btn" [disabled]="pageIndex() >= totalPages() - 1" (click)="goToPage(pageIndex() + 1)" aria-label="Próxima página">›</button>
+              <button type="button" class="page-btn" [disabled]="pageIndex() >= totalPages() - 1" (click)="goToPage(totalPages() - 1)" aria-label="Última página">»</button>
+            </div>
+          </footer>
+        }
+      </section>
+    }
+  </main>
+
+  <!-- Mobile Sticky Bottom Dock -->
+  @if (isMobile() && activeTab() === 'contatos') {
+    <div class="mobile-dock">
+      <button type="button" class="btn-secondary sm" [disabled]="leads().length === 0" (click)="exportarCsv()">
+        CSV
+      </button>
+      <button type="button" class="btn-primary dock-cta" [disabled]="!hasPendingValidLead()" (click)="chamarProximo()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+        <span>Chamar Próximo</span>
+      </button>
+    </div>
+  }
+</div>
+
+<!-- Apple-style Floating Capsule Toast -->
 @if (toastMsg()) {
-<div class="app-toast" role="status" aria-live="polite">
+  <div class="oa-toast" role="status" aria-live="polite">
     <span>{{ toastMsg() }}</span>
     @if (toastAction()) {
-    <button type="button" class="toast-action-btn" (click)="executarToastAction()">{{ toastAction()?.label }}</button>
+      <button type="button" class="toast-action" (click)="executarToastAction()">{{ toastAction()?.label }}</button>
     }
-    <button type="button" class="toast-close-btn" (click)="fecharToast()" aria-label="Fechar">×</button>
-</div>
+    <button type="button" class="toast-close" (click)="fecharToast()" aria-label="Fechar">×</button>
+  </div>
 }
