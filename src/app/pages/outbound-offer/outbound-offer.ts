@@ -63,6 +63,9 @@ export class OutboundOffer implements OnInit, OnDestroy {
   private formTimer: ReturnType<typeof setTimeout> | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private formSubs: Array<{ unsubscribe(): void }> = [];
+  private qrModulePromise: Promise<typeof import('qrcode')> | null = null;
+  private readonly qrCache = new Map<string, string>();
+  private qrRunId = 0;
 
   // UI & Layout signals
   readonly isMobile = signal(false);
@@ -107,10 +110,10 @@ export class OutboundOffer implements OnInit, OnDestroy {
   readonly tagsRapidas = ['Não atendeu', 'Retornar depois', 'Interessado', 'Sem interesse'];
   readonly colorOptions: LeadCor[] = ['cinza', 'verde', 'azul', 'amarelo', 'vermelho'];
   readonly colorLabels: Record<LeadCor, string> = {
-    cinza: 'Neutro',
+    cinza: 'Sem resposta',
     verde: 'Interessado',
-    azul: 'Em negociação',
-    amarelo: 'Retornar',
+    azul: 'Comprou',
+    amarelo: 'Adiou',
     vermelho: 'Sem interesse'
   };
 
@@ -819,38 +822,93 @@ export class OutboundOffer implements OnInit, OnDestroy {
     return telefone || 'Sem telefone';
   }
 
-  // QR Code (lazy-loaded module for lean bundle)
+  // QR Code (lazy-loaded once, cached in memory, parallel chunked rendering)
   async toggleQrCode(): Promise<void> {
     this.exibirQrCode.update(v => !v);
-    if (this.exibirQrCode()) await this.atualizarQrCodesVisiveis();
+    if (this.exibirQrCode()) {
+      await this.atualizarQrCodesVisiveis();
+    } else {
+      this.qrRunId++;
+    }
     this.salvarEstadoLocalStorage();
   }
 
-  private async atualizarQrCodesVisiveis(): Promise<void> {
-    const visiveis = this.paginatedLeads();
-    const updates = new Map<string, string>();
-    for (const lead of visiveis) {
-      if (!lead.qrCode && lead.telefone) {
-        const dataUrl = await this.gerarQrCodeWhatsApp(lead.nome, lead.telefone);
-        if (dataUrl) updates.set(lead.id, dataUrl);
-      }
+  private carregarModuloQr(): Promise<typeof import('qrcode')> {
+    if (!this.qrModulePromise) {
+      this.qrModulePromise = import('qrcode');
     }
-    if (updates.size > 0) {
-      this.leads.update(arr =>
-        arr.map(l => (updates.has(l.id) ? { ...l, qrCode: updates.get(l.id) } : l))
-      );
-    }
+    return this.qrModulePromise;
   }
 
-  private async gerarQrCodeWhatsApp(nome: string, telefone: string): Promise<string> {
-    if (!telefone) return '';
+  private buildWhatsAppUrl(nome: string, telefone: string): string {
     const texto = this.formatarMensagem(nome, this.mensagem.value || '');
-    const url = `https://wa.me/${telefone}?text=${encodeURIComponent(texto)}`;
+    return `https://wa.me/${telefone}?text=${encodeURIComponent(texto)}`;
+  }
+
+  private async atualizarQrCodesVisiveis(): Promise<void> {
+    if (!this.exibirQrCode()) return;
+    const runId = ++this.qrRunId;
+    const visiveis = this.paginatedLeads().filter(l => !!l.telefone);
+    if (visiveis.length === 0) return;
+
+    // 1. Apply instant cache hits immediately (0ms)
+    const cacheHits = new Map<string, string>();
+    const pendentes: Array<{ id: string; url: string }> = [];
+    for (const lead of visiveis) {
+      const url = this.buildWhatsAppUrl(lead.nome, lead.telefone);
+      const cached = this.qrCache.get(url);
+      if (cached) {
+        if (lead.qrCode !== cached) cacheHits.set(lead.id, cached);
+      } else {
+        pendentes.push({ id: lead.id, url });
+      }
+    }
+
+    if (cacheHits.size > 0) {
+      this.leads.update(arr =>
+        arr.map(l => (cacheHits.has(l.id) ? { ...l, qrCode: cacheHits.get(l.id) } : l))
+      );
+    }
+    if (pendentes.length === 0) return;
+
+    // 2. Load qrcode module once
+    let QRCodeModule: typeof import('qrcode');
     try {
-      const QRCodeModule = await import('qrcode');
-      return await QRCodeModule.toDataURL(url, { width: 220, margin: 1 });
+      QRCodeModule = await this.carregarModuloQr();
     } catch {
-      return '';
+      return;
+    }
+    if (runId !== this.qrRunId || !this.exibirQrCode()) return;
+
+    // 3. Generate in parallel chunks for fast progressive rendering without freezing UI
+    const CHUNK_SIZE = 6;
+    const qrOptions = { width: 156, margin: 1, errorCorrectionLevel: 'L' as const };
+
+    for (let i = 0; i < pendentes.length; i += CHUNK_SIZE) {
+      if (runId !== this.qrRunId || !this.exibirQrCode()) return;
+      const chunk = pendentes.slice(i, i + CHUNK_SIZE);
+      const results = await Promise.all(
+        chunk.map(async ({ id, url }) => {
+          try {
+            const dataUrl = await QRCodeModule.toDataURL(url, qrOptions);
+            this.qrCache.set(url, dataUrl);
+            return { id, dataUrl };
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      if (runId !== this.qrRunId || !this.exibirQrCode()) return;
+      const batch = new Map<string, string>();
+      for (const r of results) {
+        if (r) batch.set(r.id, r.dataUrl);
+      }
+      if (batch.size > 0) {
+        this.leads.update(arr =>
+          arr.map(l => (batch.has(l.id) ? { ...l, qrCode: batch.get(l.id) } : l))
+        );
+      }
     }
   }
 
