@@ -1,135 +1,132 @@
 <div class="container">
-
-    <!-- Header da Página -->
-    <header class="list-header">
-        <div class="header-main">
-            <!-- Topo com Navegação -->
-            <header class="top-nav">
-                <button mat-icon-button (click)="voltar()" class="nav-btn" aria-label="Voltar">
-                    <mat-icon>arrow_back</mat-icon>
-                </button>
-            </header>
+  <header class="list-header">
+    <div class="header-main">
+      <div class="title-group">
+        <button type="button" (click)="voltar()" class="nav-btn" aria-label="Voltar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <div>
+          <h1>Favoritos</h1>
+          <p>{{ favoriteProperties().length }} {{ favoriteProperties().length === 1 ? 'imóvel salvo' : 'imóveis salvos' }}</p>
         </div>
-    </header>
-
-    @if (loadDetails) {
-    <mat-progress-bar class="progress-bar-details-load" mode="indeterminate"></mat-progress-bar>
-    }
-
-    <!-- Grid de Imóveis Favoritos -->
-    <div class="property-grid">
-        @for (item of favoriteProperties(); track item.id) {
-        <mat-card class="property-card" appearance="outlined" (click)="verDetalhes(item.id)">
-
-            <div class="card-image-wrapper">
-                @if (item.imagesUrl && item.imagesUrl.length > 0) {
-                <img mat-card-image [src]="item.imagesUrl[0].imagesUrl" [alt]="item.title" loading="lazy"
-                    decoding="async" class="slide-image">
-                }
-
-                <span class="status-badge" [class.rent]="item.status === 'Pronto'"
-                    [class.rent2]="item.status !== 'Pronto' && item.status !== 'Lançamento'">
-                    {{ item.status }}
-                </span>
-
-                @if (item.isPromo) {
-                <div class="promo-ribbon">
-                    <span>PREÇO PROMOCIONAL</span>
-                </div>
-                }
-            </div>
-
-            <mat-card-content>
-                <div class="price-row">
-                    @if (setting.exibirValor) {
-                    <h2 class="price">{{ item.price | currency:'BRL':'symbol':'1.0-0' }}</h2>
-                    }
-
-                    @for (category of item.category; track category) {
-                    <span class="category">{{ category }}</span>
-                    }
-
-                    <button mat-icon-button class="is-favorite" (click)="removerFavorito($event, item.id)"
-                        aria-label="Remover Favorito" matTooltip="Remover dos favoritos">
-                        <mat-icon>favorite</mat-icon>
-                    </button>
-                </div>
-
-                <h3 class="title">
-                    <span class="title-text">{{ item.title }}</span>
-                    @if (item.date) {
-                    <mat-chip-set class="inline-chip-set">
-                        <mat-chip class="date-chip">Entrega: {{ item.date | date: 'MM/yyyy' }}</mat-chip>
-                    </mat-chip-set>
-                    }
-                </h3>
-
-                @if (item.location.bairro) {
-                <p class="location">
-                    <mat-icon>place</mat-icon>
-                    {{ item.location.bairro }}
-                </p>
-                }
-
-                <div class="specs">
-                    @if (item.specs.bedrooms) {
-                    <div class="spec-item"><mat-icon>bed</mat-icon><span>{{ item.specs.bedrooms }}</span></div>
-                    }
-                    @if (item.specs.suits) {
-                    <div class="spec-item"><mat-icon>bathtub</mat-icon></div>
-                    }
-                    @if (item.specs.bathrooms) {
-                    <div class="spec-item"><mat-icon>shower</mat-icon></div>
-                    }
-                    @if (item.specs.garden) {
-                    <div class="spec-item"><mat-icon>grass</mat-icon></div>
-                    }
-                    @if (item.specs.balcony) {
-                    <div class="spec-item"><mat-icon>balcony</mat-icon></div>
-                    }
-                    @if (item.specs.parking) {
-                    <div class="spec-item"><mat-icon>directions_car</mat-icon></div>
-                    }
-                    @if (item.specs.pool) {
-                    <div class="spec-item"><mat-icon>pool</mat-icon></div>
-                    }
-                    @if (item.specs.area) {
-                    <div class="spec-item"><mat-icon>square_foot</mat-icon><span>{{ item.specs.area }}m²</span></div>
-                    }
-                </div>
-            </mat-card-content>
-
-            <mat-card-actions align="end">
-                <button mat-flat-button color="primary"
-                    (click)="$event.stopPropagation(); registrarInteresse(item.title)">
-                    TENHO INTERESSE
-                </button>
-            </mat-card-actions>
-        </mat-card>
-        } @empty {
-        <!-- Empty State específico de Favoritos -->
-        <div class="empty-state">
-            <div class="empty-icon-container">
-                <mat-icon>favorite_border</mat-icon>
-            </div>
-            <h2>Sua lista de favoritos está vazia</h2>
-            <p>Você ainda não guardou nenhum imóvel. Explore nossas opções e clique no coração para salvar aqui.</p>
-            <button mat-flat-button color="primary" (click)="voltar()">
-                EXPLORAR IMÓVEIS
-            </button>
-        </div>
-        }
+      </div>
     </div>
+  </header>
 
-    <!-- Rodapé -->
-    <footer class="desktop-footer">
-        Copyright © 2026 {{ propertyService.settings().siteTitle }}. Todos os direitos reservados.
-        <a [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">Desenvolvido por Abrantes Sistemas</a>.
-    </footer>
+  @if (loadDetails()) {
+    <div class="progress-bar-indeterminate" role="progressbar" aria-label="Carregando detalhes">
+      <div class="progress-bar-fill"></div>
+    </div>
+  }
+
+  <div class="property-grid">
+    @for (item of favoriteProperties(); track item.id) {
+      <article class="property-card" (click)="verDetalhes(item.id)">
+        <div class="card-image-wrapper">
+          @if (item.imagesUrl && item.imagesUrl.length > 0) {
+            <img [src]="item.imagesUrl[0].imagesUrl" [alt]="item.title" loading="lazy" decoding="async" class="slide-image" />
+          }
+
+          <span class="status-badge" [class.rent]="item.status === 'Pronto'" [class.rent2]="item.status !== 'Pronto' && item.status !== 'Lançamento'">
+            {{ item.status }}
+          </span>
+
+          @if (item.isPromo) {
+            <div class="promo-ribbon">
+              <span>PREÇO PROMOCIONAL</span>
+            </div>
+          }
+        </div>
+
+        <div class="card-content">
+          <div class="price-row">
+            <div class="price-group">
+              @if (setting?.exibirValor) {
+                <h2 class="price">{{ formatPrice(item.price) }}</h2>
+              }
+              @for (category of item.category; track category) {
+                <span class="category">{{ category }}</span>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="fav-btn active"
+              (click)="removerFavorito($event, item.id)"
+              aria-label="Remover dos favoritos"
+              title="Remover dos favoritos">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="title-row">
+            <h3 class="title-text">{{ item.title }}</h3>
+            @if (formatDeliveryDate(item.date)) {
+              <span class="date-chip">Entrega: {{ formatDeliveryDate(item.date) }}</span>
+            }
+          </div>
+
+          @if (item.location?.bairro) {
+            <p class="location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>{{ item.location.bairro }}</span>
+            </p>
+          }
+
+          <div class="specs">
+            @if (item.specs?.bedrooms) {
+              <div class="spec-item"><span>{{ item.specs.bedrooms }} dorms</span></div>
+            }
+            @if (item.specs?.suits) {
+              <div class="spec-item"><span>{{ item.specs.suits }} suítes</span></div>
+            }
+            @if (item.specs?.parking) {
+              <div class="spec-item"><span>{{ item.specs.parking }} vagas</span></div>
+            }
+            @if (item.specs?.area) {
+              <div class="spec-item"><span>{{ item.specs.area }} m²</span></div>
+            }
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button
+            type="button"
+            class="btn-interest"
+            (click)="$event.stopPropagation(); registrarInteresse(item.title)">
+            Tenho interesse
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <div class="empty-icon-container" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        </div>
+        <h2>Sua lista de favoritos está vazia</h2>
+        <p>Você ainda não guardou nenhum imóvel. Explore nossas opções e toque no coração para salvar aqui.</p>
+        <button type="button" class="btn-primary" (click)="voltar()">Explorar imóveis</button>
+      </div>
+    }
+  </div>
+
+  <footer class="desktop-footer">
+    Copyright © 2026 {{ propertyService.settings().siteTitle }}. Todos os direitos reservados.
+    <a [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">Desenvolvido por Abrantes Sistemas</a>.
+  </footer>
 </div>
 
-<!-- Botão Flutuante WhatsApp -->
-<a [href]="whatsappUrl()" class="whatsapp-button" target="_blank" rel="noopener noreferrer"
-    aria-label="Contato via WhatsApp">
-    <i class="fa fa-whatsapp"></i>
+<a [href]="whatsappUrl()" class="whatsapp-button" target="_blank" rel="noopener noreferrer" aria-label="Contato via WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12 2a10 10 0 0 0-8.6 15.1L2 22l5.05-1.32A10 10 0 1 0 12 2z" />
+  </svg>
 </a>
