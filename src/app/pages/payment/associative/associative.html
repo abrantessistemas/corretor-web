@@ -3,7 +3,8 @@
     <div class="as-header-inner">
       <div class="as-brand">
         <div class="as-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
             <rect x="4" y="2" width="16" height="20" rx="2" />
             <line x1="8" y1="6" x2="16" y2="6" />
             <line x1="8" y1="10" x2="16" y2="10" />
@@ -19,16 +20,18 @@
 
       <div class="as-header-actions">
         @if (showApprovalBadge()) {
-          <span class="verdict-pill" [class.approved]="calculation().aprovado" [class.rejected]="!calculation().aprovado">
-            {{ calculation().aprovado ? 'Aprovado' : 'Reprovado' }}
-          </span>
+        <span class="verdict-pill" [class.approved]="calculation().aprovado" [class.rejected]="!calculation().aprovado">
+          {{ calculation().aprovado ? 'Aprovado' : 'Reprovado' }}
+        </span>
         }
-        <button
-          type="button"
-          class="btn-primary sm"
-          [disabled]="isFormInvalid() || enviandoPdf()"
+        <button type="button" class="btn-primary sm" [disabled]="isFormInvalid() || enviandoPdf()"
           (click)="imprimirResumo()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
           <span>Gerar PDF</span>
         </button>
       </div>
@@ -36,358 +39,368 @@
   </header>
 
   @if (isMobile()) {
-    <nav class="mobile-seg no-print" aria-label="Alternar visualização">
-      <button type="button" [class.active]="mobileSection() === 'form'" (click)="mobileSection.set('form')">
-        Dados
-      </button>
-      <button type="button" [class.active]="mobileSection() === 'resumo'" (click)="mobileSection.set('resumo')">
-        Resumo · {{ formatCurrency(calculation().valorMensal) }}
-      </button>
-    </nav>
+  <nav class="mobile-seg no-print" aria-label="Alternar visualização">
+    <button type="button" [class.active]="mobileSection() === 'form'" (click)="mobileSection.set('form')">
+      Dados
+    </button>
+    <button type="button" [class.active]="mobileSection() === 'resumo'" (click)="mobileSection.set('resumo')">
+      Resumo · {{ formatCurrency(calculation().valorMensal) }}
+    </button>
+  </nav>
   }
 
   <main class="main-layout">
     @if (!isMobile() || mobileSection() === 'form') {
-      <section class="form-container no-print" aria-label="Dados da simulação">
-        <div class="section-block">
-          <h2>Cliente e Renda</h2>
-          <div class="grid-inputs cols-2">
-            <label class="field">
-              <span>Cliente</span>
-              <input type="text" formControlName="nomeCliente" (focus)="selectAll($event)" placeholder="Nome completo" />
-            </label>
-            <label class="field">
-              <span>Corretor</span>
-              <input type="text" formControlName="nomeCorretor" (focus)="selectAll($event)" placeholder="Nome do corretor" />
-            </label>
-            <label class="field">
-              <span>Salário Bruto</span>
-              <div class="input-affix">
-                <span>R$</span>
-                <input type="number" min="0" formControlName="salario" (focus)="selectAll($event)" />
-              </div>
-            </label>
-            <label class="field">
-              <span>Sinal / Ato (mín. R$ 100)</span>
-              <div class="input-affix">
-                <span>R$</span>
-                <input type="number" min="0" formControlName="valorAto" (focus)="selectAll($event)" />
-              </div>
-            </label>
+    <section class="form-container no-print" aria-label="Dados da simulação">
+      <div class="section-block">
+        <h2>Cliente e Renda</h2>
+        <div class="grid-inputs cols-2">
+          <label class="field">
+            <span>Cliente</span>
+            <input type="text" formControlName="nomeCliente" (focus)="selectAll($event)" placeholder="Nome completo" />
+          </label>
+          <label class="field">
+            <span>Corretor</span>
+            <input type="text" formControlName="nomeCorretor" (focus)="selectAll($event)"
+              placeholder="Nome do corretor" />
+          </label>
+          <label class="field">
+            <span>Salário Bruto</span>
+            <div class="input-affix">
+              <span>R$</span>
+              <input type="number" min="0" formControlName="salario" (focus)="selectAll($event)" />
+            </div>
+          </label>
+          <label class="field">
+            <span>Sinal / Ato (mín. R$ 100)</span>
+            <div class="input-affix">
+              <span>R$</span>
+              <input type="number" min="0" formControlName="valorAto" (focus)="selectAll($event)" />
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2>Imóvel e Financiamento</h2>
+        <div class="grid-inputs cols-2">
+          <label class="field">
+            <span>Valor de Avaliação</span>
+            <div class="input-affix">
+              <span>R$</span>
+              <input type="number" min="0" formControlName="valorAvaliacao" (focus)="selectAll($event)" />
+            </div>
+          </label>
+          <label class="field">
+            <span>Valor de Venda</span>
+            <div class="input-affix">
+              <span>R$</span>
+              <input type="number" min="0" formControlName="valorVenda" (focus)="selectAll($event)" />
+            </div>
+          </label>
+          <label class="field">
+            <span>Financiamento (CAIXA)</span>
+            <div class="input-affix">
+              <span>R$</span>
+              <input type="number" min="0" formControlName="valorFinanciamento" (focus)="selectAll($event)" />
+            </div>
+          </label>
+          <label class="field">
+            <span>Prazo para pagar a entrada (meses)</span>
+            <input type="number" min="1" max="84" formControlName="prazoMensais" (focus)="selectAll($event)" />
+          </label>
+          <label class="field">
+            <span>Valor Parcela Morando</span>
+            <div class="input-affix">
+              <span>R$</span>
+              <input type="number" min="0" formControlName="valorMorando" (focus)="selectAll($event)" />
+            </div>
+          </label>
+          <label class="field">
+            <span>Prazo máximo (meses)</span>
+            <input type="number" min="0" formControlName="prazoMensaisMorando" (focus)="selectAll($event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-card-head">
+          <div class="toggle-title">
+            <span class="mini-badge">FGTS</span>
+            <strong>Utilizar FGTS?</strong>
+          </div>
+          <div class="seg-mini" role="radiogroup" aria-label="Utilizar FGTS">
+            <button type="button" [class.active]="getFieldValue('possuiFgts') === 'sim'"
+              (click)="associativeForm.get('possuiFgts')?.setValue('sim')">Sim</button>
+            <button type="button" [class.active]="getFieldValue('possuiFgts') === 'nao'"
+              (click)="associativeForm.get('possuiFgts')?.setValue('nao')">Não</button>
           </div>
         </div>
-
-        <div class="section-block">
-          <h2>Imóvel e Financiamento</h2>
-          <div class="grid-inputs cols-2">
-            <label class="field">
-              <span>Valor de Avaliação</span>
-              <div class="input-affix">
-                <span>R$</span>
-                <input type="number" min="0" formControlName="valorAvaliacao" (focus)="selectAll($event)" />
-              </div>
-            </label>
-            <label class="field">
-              <span>Valor de Venda</span>
-              <div class="input-affix">
-                <span>R$</span>
-                <input type="number" min="0" formControlName="valorVenda" (focus)="selectAll($event)" />
-              </div>
-            </label>
-            <label class="field">
-              <span>Financiamento (CAIXA)</span>
-              <div class="input-affix">
-                <span>R$</span>
-                <input type="number" min="0" formControlName="valorFinanciamento" (focus)="selectAll($event)" />
-              </div>
-            </label>
-            <label class="field">
-              <span>Prazo para pagar a entrada (meses)</span>
-              <input type="number" min="1" max="84" formControlName="prazoMensais" (focus)="selectAll($event)" />
-            </label>
-            <label class="field">
-              <span>Valor Parcela Morando</span>
-              <div class="input-affix">
-                <span>R$</span>
-                <input type="number" min="0" formControlName="valorMorando" (focus)="selectAll($event)" />
-              </div>
-            </label>
-            <label class="field">
-              <span>Prazo máximo (meses)</span>
-              <input type="number" min="0" formControlName="prazoMensaisMorando" (focus)="selectAll($event)" />
-            </label>
+        @if (getFieldValue('possuiFgts') === 'sim') {
+        <label class="field mt-10">
+          <span>Valor do FGTS</span>
+          <div class="input-affix">
+            <span>R$</span>
+            <input type="number" min="0" formControlName="valorFgts" (focus)="selectAll($event)" placeholder="0,00" />
           </div>
-        </div>
+        </label>
+        }
+      </div>
 
-        <div class="toggle-card">
-          <div class="toggle-card-head">
-            <div class="toggle-title">
-              <span class="mini-badge">FGTS</span>
-              <strong>Utilizar FGTS?</strong>
-            </div>
-            <div class="seg-mini" role="radiogroup" aria-label="Utilizar FGTS">
-              <button type="button" [class.active]="getFieldValue('possuiFgts') === 'sim'" (click)="associativeForm.get('possuiFgts')?.setValue('sim')">Sim</button>
-              <button type="button" [class.active]="getFieldValue('possuiFgts') === 'nao'" (click)="associativeForm.get('possuiFgts')?.setValue('nao')">Não</button>
-            </div>
-          </div>
-          @if (getFieldValue('possuiFgts') === 'sim') {
-            <label class="field mt-10">
-              <span>Valor do FGTS</span>
-              <div class="input-affix">
-                <span>R$</span>
-                <input type="number" min="0" formControlName="valorFgts" (focus)="selectAll($event)" placeholder="0,00" />
-              </div>
-            </label>
+      <div class="toggle-card dashed" formArrayName="intermediarias">
+        <div class="toggle-card-head">
+          <label class="check-row">
+            <input type="checkbox" formControlName="desejaIntermediarias"
+              (change)="toggleDesejaIntermediarias($any($event.target).checked)" />
+            <span>Parcelas Intermediárias (Data + Valor)</span>
+          </label>
+          @if (getFieldValue('desejaIntermediarias')) {
+          <button type="button" class="btn-add-intermediaria" (click)="adicionarIntermediaria()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Adicionar parcela</span>
+          </button>
           }
         </div>
 
-        <div class="toggle-card dashed" formArrayName="intermediarias">
-          <div class="toggle-card-head">
-            <label class="check-row">
-              <input
-                type="checkbox"
-                formControlName="desejaIntermediarias"
-                (change)="toggleDesejaIntermediarias($any($event.target).checked)" />
-              <span>Parcelas Intermediárias (Data + Valor)</span>
+        @if (getFieldValue('desejaIntermediarias')) {
+        <div class="intermediarias-list">
+          @for (ctrl of intermediariasArray.controls; track ctrl; let i = $index) {
+          <div class="intermediaria-row" [formGroupName]="i">
+            <label class="field">
+              <span>Data de pagamento</span>
+              <input type="date" formControlName="dataPagamento" />
             </label>
-            @if (getFieldValue('desejaIntermediarias')) {
-              <button type="button" class="btn-add-intermediaria" (click)="adicionarIntermediaria()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>Adicionar parcela</span>
-              </button>
+            <label class="field">
+              <span>Valor</span>
+              <div class="input-affix">
+                <span>R$</span>
+                <input type="number" min="0" step="0.01" formControlName="valor" (focus)="selectAll($event)"
+                  placeholder="0,00" />
+              </div>
+            </label>
+            <button type="button" class="btn-remove-row" (click)="removerIntermediaria(i)"
+              aria-label="Remover intermediária" title="Remover parcela">
+              ×
+            </button>
+          </div>
+          }
+        </div>
+        }
+      </div>
+
+      <div class="toggle-card dashed">
+        <label class="check-row">
+          <input type="checkbox" formControlName="desejaAnuais" />
+          <span>Parcelas Anuais (Reforços)</span>
+        </label>
+
+        @if (getFieldValue('desejaAnuais')) {
+        <div class="annual-fields">
+          <label class="field">
+            <span>Qtd. de Parcelas</span>
+            <input type="number" min="1" max="9" formControlName="qtdAnuais" (focus)="selectAll($event)" />
+          </label>
+          <label class="field">
+            <span>Valor da parcela anual</span>
+            <div class="input-affix">
+              <span>R$</span>
+              <input type="number" min="0" formControlName="valorCadaAnual" (focus)="selectAll($event)" />
+            </div>
+          </label>
+        </div>
+        }
+      </div>
+
+      <div class="progress-card">
+        <div class="header">
+          <div class="title-group">
+            <span class="obra-dot" aria-hidden="true"></span>
+            <span>Evolução de Obras</span>
+          </div>
+          <div class="badge" title="Mensalidade + Progresso">{{ formatCurrency(valorProporcional()) }}</div>
+        </div>
+
+        <div class="slider-container">
+          <input type="range" class="apple-slider" min="10" max="100" step="10" [value]="progress()"
+            (input)="updateProgress($event)" aria-label="Percentual de evolução da obra" />
+          <div class="ruler">
+            @for (tick of ticks; track tick) {
+            <button type="button" class="tick-btn" [class.active]="tick === progress()" (click)="updateProgress(tick)">
+              {{ tick }}%
+            </button>
             }
           </div>
-
-          @if (getFieldValue('desejaIntermediarias')) {
-            <div class="intermediarias-list">
-              @for (ctrl of intermediariasArray.controls; track ctrl; let i = $index) {
-                <div class="intermediaria-row" [formGroupName]="i">
-                  <label class="field">
-                    <span>Data de pagamento</span>
-                    <input type="date" formControlName="dataPagamento" />
-                  </label>
-                  <label class="field">
-                    <span>Valor</span>
-                    <div class="input-affix">
-                      <span>R$</span>
-                      <input type="number" min="0" step="0.01" formControlName="valor" (focus)="selectAll($event)" placeholder="0,00" />
-                    </div>
-                  </label>
-                  <button type="button" class="btn-remove-row" (click)="removerIntermediaria(i)" aria-label="Remover intermediária" title="Remover parcela">
-                    ×
-                  </button>
-                </div>
-              }
-            </div>
-          }
         </div>
 
-        <div class="toggle-card dashed">
-          <label class="check-row">
-            <input type="checkbox" formControlName="desejaAnuais" />
-            <span>Parcelas Anuais (Reforços)</span>
-          </label>
-
-          @if (getFieldValue('desejaAnuais')) {
-            <div class="annual-fields">
-              <label class="field">
-                <span>Qtd. de Parcelas</span>
-                <input type="number" min="1" max="9" formControlName="qtdAnuais" (focus)="selectAll($event)" />
-              </label>
-              <label class="field">
-                <span>Valor da parcela anual</span>
-                <div class="input-affix">
-                  <span>R$</span>
-                  <input type="number" min="0" formControlName="valorCadaAnual" (focus)="selectAll($event)" />
-                </div>
-              </label>
-            </div>
-          }
-        </div>
-
-        <div class="progress-card">
-          <div class="header">
-            <div class="title-group">
-              <span class="obra-dot" aria-hidden="true"></span>
-              <span>Evolução de Obras</span>
-            </div>
-            <div class="badge" title="Mensalidade + Progresso">{{ formatCurrency(valorProporcional()) }}</div>
+        <div class="summary">
+          <div class="row">
+            <span class="label">Parcela morando:</span>
+            <span class="val">{{ formatCurrency(getFieldValue('valorMorando')) }}</span>
           </div>
-
-          <div class="slider-container">
-            <input
-              type="range"
-              class="apple-slider"
-              min="10"
-              max="100"
-              step="10"
-              [value]="progress()"
-              (input)="updateProgress($event)"
-              aria-label="Percentual de evolução da obra" />
-            <div class="ruler">
-              @for (tick of ticks; track tick) {
-                <button type="button" class="tick-btn" [class.active]="tick === progress()" (click)="updateProgress(tick)">
-                  {{ tick }}%
-                </button>
-              }
-            </div>
-          </div>
-
-          <div class="summary">
-            <div class="row">
-              <span class="label">Parcela morando:</span>
-              <span class="val">{{ formatCurrency(getFieldValue('valorMorando')) }}</span>
-            </div>
-            <div class="row highlight">
-              <span class="label">PROGRESSO DA OBRA ({{ progress() }}%):</span>
-              <span class="val">{{ formatCurrency(valorProgressao()) }}</span>
-            </div>
+          <div class="row highlight">
+            <span class="label">PROGRESSO DA OBRA ({{ progress() }}%):</span>
+            <span class="val">{{ formatCurrency(valorProgressao()) }}</span>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
     }
 
     @if (!isMobile() || mobileSection() === 'resumo') {
-      <aside class="display-panel" aria-label="Tabela Associativa">
-        <div class="print-header-only">
-          <h2>{{ getFieldValue('nomeTabelaCalculo') || 'Tabela Associativa' }}</h2>
-          <p>Cliente: {{ getFieldValue('nomeCliente') || '—' }} · Corretor: {{ getFieldValue('nomeCorretor') || '—' }}</p>
-          <p>Data: {{ formatDate(today) }} · Entrada Total: {{ formatCurrency(calculation().entradaTotalCaixa) }}</p>
-          @if (calculation().intermediarias.length > 0) {
-            <div class="print-intermediarias">
-              <strong>Parcelas Intermediárias:</strong>
-              @for (item of calculation().intermediarias; track $index; let i = $index) {
-                <span>{{ i + 1 }}. {{ formatShortDate(item.dataPagamento) }} ({{ formatCurrency(item.valor) }})</span>
+    <aside class="display-panel" aria-label="Tabela Associativa">
+      <div class="print-header-only">
+        <h2>{{ getFieldValue('nomeTabelaCalculo') || 'Tabela Associativa' }}</h2>
+        <p>Cliente: {{ getFieldValue('nomeCliente') || '—' }} · Corretor: {{ getFieldValue('nomeCorretor') || '—' }}</p>
+        <p>Data: {{ formatDate(today) }} · Entrada Total: {{ formatCurrency(calculation().entradaTotalCaixa) }}</p>
+        @if (calculation().intermediarias.length > 0) {
+        <div class="print-intermediarias">
+          <strong>Parcelas Intermediárias:</strong>
+          @for (item of calculation().intermediarias; track $index; let i = $index) {
+          <span>{{ i + 1 }}. {{ formatShortDate(item.dataPagamento) }} ({{ formatCurrency(item.valor) }})</span>
+          }
+        </div>
+        }
+      </div>
+
+      <div class="panel-header">
+        <span class="status-dot"></span>
+        <span class="title">TABELA ASSOCIATIVA</span>
+        @if (showApprovalBadge()) {
+        <span class="status-chip" [class.ok]="calculation().aprovado" [class.alert]="!calculation().aprovado">
+          {{ calculation().aprovado ? 'Aprovado' : 'Reprovado' }}
+        </span>
+        }
+        <span class="date">{{ formatDate(today) }}</span>
+      </div>
+
+      <div class="scroll-content">
+        <div class="data-block">
+          <div class="item">
+            <span class="label">Avaliação Imóvel</span>
+            <span class="tag-amber">{{ formatCurrency(getFieldValue('valorAvaliacao')) }}</span>
+          </div>
+          <div class="item">
+            <span class="label">Venda Imóvel</span>
+            <span class="value cyan">{{ formatCurrency(getFieldValue('valorVenda')) }}</span>
+          </div>
+          <div class="item">
+            <span class="label">Financiamento ({{ formatPercent(calculation().percentualFinanciamento) }})</span>
+            <span class="value cyan">{{ formatCurrency(getFieldValue('valorFinanciamento')) }}</span>
+          </div>
+          <div class="item">
+            <span class="label">Parcela Morando ({{ getFieldValue('prazoMensaisMorando') || 0 }} meses)</span>
+            <span class="value green">{{ formatCurrency(getFieldValue('valorMorando')) }}</span>
+          </div>
+          <div class="item highlight">
+            <span class="label">ENTRADA TOTAL</span>
+            <span class="value white">{{ formatCurrency(calculation().entradaTotalCaixa) }}</span>
+          </div>
+        </div>
+
+        <div class="neon-divider"></div>
+
+        <div class="data-block">
+          <div class="item">
+            <span class="label">Ato Pago</span>
+            <span class="value magenta">- {{ formatCurrency(getFieldValue('valorAto')) }}</span>
+          </div>
+          @if (calculation().fgts > 0) {
+          <div class="item">
+            <span class="label">FGTS Aplicado</span>
+            <span class="value magenta">- {{ formatCurrency(calculation().fgts) }}</span>
+          </div>
+          }
+        </div>
+
+        <div class="result-card">
+          <div class="main-price">
+            <span class="label">SALDO ENTRADA</span>
+            <h2 class="neon-text-green">{{ formatCurrency(calculation().saldoParaMensais) }}</h2>
+          </div>
+
+          <div class="breakdown">
+            <div class="sub-item">
+              <div class="sub-label">MENSAIS · {{ formatPercent(calculation().percentualComprometimentoRenda) }} DA
+                RENDA</div>
+              <div class="sub-value">
+                {{ getFieldValue('prazoMensais') || 12 }}x de <span>{{ formatCurrency(calculation().valorMensal)
+                  }}</span>
+              </div>
+              @if (calculation().parcelaAcimaSalario) {
+              <small class="warning">Acima de 30% da renda bruta</small>
               }
             </div>
-          }
-        </div>
 
-        <div class="panel-header">
-          <span class="status-dot"></span>
-          <span class="title">TABELA ASSOCIATIVA</span>
-          @if (showApprovalBadge()) {
-            <span class="status-chip" [class.ok]="calculation().aprovado" [class.alert]="!calculation().aprovado">
-              {{ calculation().aprovado ? 'Aprovado' : 'Reprovado' }}
-            </span>
-          }
-          <span class="date">{{ formatDate(today) }}</span>
-        </div>
-
-        <div class="scroll-content">
-          <div class="data-block">
-            <div class="item">
-              <span class="label">Avaliação Imóvel</span>
-              <span class="tag-amber">{{ formatCurrency(getFieldValue('valorAvaliacao')) }}</span>
-            </div>
-            <div class="item">
-              <span class="label">Venda Imóvel</span>
-              <span class="value cyan">{{ formatCurrency(getFieldValue('valorVenda')) }}</span>
-            </div>
-            <div class="item">
-              <span class="label">Financiamento ({{ formatPercent(calculation().percentualFinanciamento) }})</span>
-              <span class="value cyan">{{ formatCurrency(getFieldValue('valorFinanciamento')) }}</span>
-            </div>
-            <div class="item">
-              <span class="label">Parcela Morando ({{ getFieldValue('prazoMensaisMorando') || 0 }} meses)</span>
-              <span class="value green">{{ formatCurrency(getFieldValue('valorMorando')) }}</span>
-            </div>
-            <div class="item highlight">
-              <span class="label">ENTRADA TOTAL</span>
-              <span class="value white">{{ formatCurrency(calculation().entradaTotalCaixa) }}</span>
-            </div>
-          </div>
-
-          <div class="neon-divider"></div>
-
-          <div class="data-block">
-            <div class="item">
-              <span class="label">Ato Pago</span>
-              <span class="value magenta">- {{ formatCurrency(getFieldValue('valorAto')) }}</span>
-            </div>
-            @if (calculation().fgts > 0) {
-              <div class="item">
-                <span class="label">FGTS Aplicado</span>
-                <span class="value magenta">- {{ formatCurrency(calculation().fgts) }}</span>
+            @if (calculation().intermediarias.length > 0) {
+            <div class="sub-item teal">
+              <div class="sub-label">INTERMEDIÁRIAS ({{ calculation().intermediarias.length }}x)</div>
+              <div class="sub-value">
+                Total: <span>{{ formatCurrency(calculation().totalIntermediarias) }}</span>
               </div>
-            }
-          </div>
-
-          <div class="result-card">
-            <div class="main-price">
-              <span class="label">SALDO ENTRADA</span>
-              <h2 class="neon-text-green">{{ formatCurrency(calculation().saldoParaMensais) }}</h2>
-            </div>
-
-            <div class="breakdown">
-              <div class="sub-item">
-                <div class="sub-label">MENSAIS · {{ formatPercent(calculation().percentualComprometimentoRenda) }} DA RENDA</div>
-                <div class="sub-value">
-                  {{ getFieldValue('prazoMensais') || 12 }}x de <span>{{ formatCurrency(calculation().valorMensal) }}</span>
-                </div>
-                @if (calculation().parcelaAcimaSalario) {
-                  <small class="warning">Acima de 30% da renda bruta</small>
+              <div class="intermediarias-tags">
+                @for (item of calculation().intermediarias; track $index) {
+                <span class="intermediaria-tag">
+                  {{ formatShortDate(item.dataPagamento) }} · {{ formatCurrency(item.valor) }}
+                </span>
                 }
               </div>
-
-              @if (calculation().intermediarias.length > 0) {
-                <div class="sub-item teal">
-                  <div class="sub-label">INTERMEDIÁRIAS ({{ calculation().intermediarias.length }}x)</div>
-                  <div class="sub-value">
-                    Total: <span>{{ formatCurrency(calculation().totalIntermediarias) }}</span>
-                  </div>
-                  <div class="intermediarias-tags">
-                    @for (item of calculation().intermediarias; track $index) {
-                      <span class="intermediaria-tag">
-                        {{ formatShortDate(item.dataPagamento) }} · {{ formatCurrency(item.valor) }}
-                      </span>
-                    }
-                  </div>
-                </div>
-              }
-
-              @if (getFieldValue('desejaAnuais')) {
-                <div class="sub-item orange">
-                  <div class="sub-label">PARCELAS ANUAIS</div>
-                  <div class="sub-value">
-                    {{ getFieldValue('qtdAnuais') }}x de <span>{{ formatCurrency(calculation().valorCadaAnual) }}</span>
-                  </div>
-                  @if (calculation().reforcoExcedido) {
-                    <small class="warning">Reforço acima de 50% do salário</small>
-                  }
-                  <div class="years-list">
-                    @for (ano of calculation().anosReforcos; track ano) {
-                      <span class="year-tag">DEZ/{{ ano }}</span>
-                    }
-                  </div>
-                </div>
-              }
             </div>
+            }
+
+            @if (getFieldValue('desejaAnuais')) {
+            <div class="sub-item orange">
+              <div class="sub-label">PARCELAS ANUAIS</div>
+              <div class="sub-value">
+                {{ getFieldValue('qtdAnuais') }}x de <span>{{ formatCurrency(calculation().valorCadaAnual) }}</span>
+              </div>
+              @if (calculation().reforcoExcedido) {
+              <small class="warning">Reforço acima de 50% do salário</small>
+              }
+              <div class="years-list">
+                @for (ano of calculation().anosReforcos; track ano) {
+                <span class="year-tag">DEZ/{{ ano }}</span>
+                }
+              </div>
+            </div>
+            }
           </div>
         </div>
+      </div>
 
-        <footer class="panel-footer">
-          Gerado por Simulador Pro v1.0
-        </footer>
-      </aside>
+      <footer class="panel-footer">
+        Gerado por Simulador Pro v1.0
+      </footer>
+    </aside>
     }
   </main>
 
   @if (isMobile()) {
-    <div class="mobile-dock no-print">
-      <button
-        type="button"
-        class="btn-primary full"
-        [disabled]="isFormInvalid() || enviandoPdf()"
-        (click)="imprimirResumo()">
-        Gerar PDF / Imprimir
-      </button>
-    </div>
+  <nav class="mobile-seg no-print" aria-label="Alternar visualização">
+    <button type="button" [class.active]="mobileSection() === 'form'" (click)="mobileSection.set('form')">
+      Dados
+    </button>
+    <button type="button" [class.active]="mobileSection() === 'resumo'" (click)="mobileSection.set('resumo')">
+      Resumo · {{ formatCurrency(calculation().valorMensal) }}
+    </button>
+  </nav>
+  }
+
+  @if (isMobile()) {
+  <div class="mobile-dock no-print">
+    <button type="button" class="btn-primary full" [disabled]="isFormInvalid() || enviandoPdf()"
+      (click)="imprimirResumo()">
+      Gerar PDF / Imprimir
+    </button>
+  </div>
   }
 </div>
 
 @if (toastMsg()) {
-  <div class="as-toast no-print" role="status" aria-live="polite">
-    <span>{{ toastMsg() }}</span>
-  </div>
+<div class="as-toast no-print" role="status" aria-live="polite">
+  <span>{{ toastMsg() }}</span>
+</div>
 }
