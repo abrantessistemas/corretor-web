@@ -15,40 +15,45 @@ export const routes: Routes = [
   },
   {
     path: 'imoveis',
-    loadComponent: () => import('./pages/properties/property-list/property-list').then(m => m.PropertyListComponent),
-    data: { animation: 'AjustesPage' }
+    loadComponent: () =>
+      import('./pages/properties/property-list/property-list').then(m => m.PropertyListComponent),
+    data: { animation: 'PropertiesPage' }
   },
   {
     path: 'imoveis/novo',
-    loadComponent: () => import('./pages/properties/property-form/property-form').then(m => m.PropertyFormComponent),
-    canActivate: [authGuard], // 🔒 Protegido por autenticação
+    loadComponent: () =>
+      import('./pages/properties/property-form/property-form').then(m => m.PropertyFormComponent),
+    canActivate: [authGuard],
     data: { animation: 'Form' }
   },
   {
     path: 'imoveis/:id',
-    loadComponent: () => import('./pages/properties/property-details/property-details').then(m => m.PropertyDetailsComponent),
+    loadComponent: () =>
+      import('./pages/properties/property-details/property-details').then(m => m.PropertyDetailsComponent),
     data: { animation: 'DetailsPage' }
   },
   {
     path: 'favorites',
-    loadComponent: () => import('./pages/properties/favorite-list/favorite-list').then(m => m.FavoriteListComponent),
+    loadComponent: () =>
+      import('./pages/properties/favorite-list/favorite-list').then(m => m.FavoriteListComponent),
     data: { animation: 'FavoritesPage' }
   },
   {
     path: 'ajustes',
     loadComponent: () => import('./pages/ajustes/ajustes').then(m => m.AjustesComponent),
-    canActivate: [authGuard], // 🔒 Protegido por autenticação
+    canActivate: [authGuard],
     data: { animation: 'AjustesPage' }
   },
   {
     path: 'payment',
     loadComponent: () => import('./pages/payment/payment/payment').then(m => m.Payment),
-    canActivate: [authGuard], // 🔒 Protegido por autenticação
+    canActivate: [authGuard],
     data: { animation: 'PaymentPage' }
   },
   {
     path: 'oferta',
-    loadComponent: () => import('./pages/outbound-offer/outbound-offer').then(m => m.OutboundOffer),
+    loadComponent: () =>
+      import('./pages/outbound-offer/outbound-offer').then(m => m.OutboundOffer),
     canActivate: [authGuard],
     data: { animation: 'OfertaPage' }
   },
