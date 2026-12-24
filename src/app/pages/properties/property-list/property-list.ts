@@ -1,4 +1,3 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,41 +6,16 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-
-// Angular Material
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
-
-// Swiper Registration
 import { register } from 'swiper/element/bundle';
-import { Property, PropertyService } from '../../../services/property';
+import { PropertyService } from '../../../services/property';
 
 register();
 
 @Component({
   selector: 'app-property-list',
   standalone: true,
-  imports: [
-    FormsModule,
-    CurrencyPipe,
-    DatePipe,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatTooltipModule,
-    MatProgressBarModule,
-    MatFormFieldModule,
-    MatSelectModule
-  ],
+  imports: [],
   templateUrl: './property-list.html',
   styleUrl: './property-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,19 +27,22 @@ export class PropertyListComponent {
 
   readonly setting = this.propertyService.settings();
 
-  // Signals de Filtro
   readonly sortOrder = signal<'asc' | 'desc' | null>(null);
   readonly selectedZone = signal<string | null>(null);
   readonly selectedBairro = signal<string | null>(null);
   readonly selectedTipo = signal<string | null>(null);
   readonly selectedMetragem = signal<number | null>(null);
   readonly selectedDormitorio = signal<number | null>(null);
+  readonly loadDetails = signal(false);
 
-  loadDetails = false;
   readonly zonas = ['Zona Sul', 'Zona Norte', 'Zona Leste', 'Zona Oeste', 'Centro'];
-
-  // Favoritos representados por um Set para buscas de O(1)
   readonly favoriteSet = signal<Set<number>>(this.loadInitialFavorites());
+
+  private readonly brlFormatter = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    maximumFractionDigits: 0
+  });
 
   private loadInitialFavorites(): Set<number> {
     try {
@@ -76,7 +53,6 @@ export class PropertyListComponent {
     }
   }
 
-  // Listas Opções Derivadas Otimizadas
   readonly bairros = computed(() => {
     const list = this.propertyService.properties() ?? [];
     const set = new Set<string>();
@@ -123,7 +99,17 @@ export class PropertyListComponent {
     return Array.from(set).sort((a, b) => a - b);
   });
 
-  // Filtragem Reativa Dinâmica
+  readonly hasActiveFilters = computed(() =>
+    Boolean(
+      this.selectedZone() ||
+      this.selectedBairro() ||
+      this.selectedTipo() ||
+      this.selectedMetragem() ||
+      this.selectedDormitorio() ||
+      this.sortOrder()
+    )
+  );
+
   readonly filteredAndSortedProperties = computed(() => {
     const rawList = this.propertyService.properties() ?? [];
     const zone = this.selectedZone();
@@ -163,6 +149,18 @@ export class PropertyListComponent {
     return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
   });
 
+  formatPrice(value: unknown): string {
+    return this.brlFormatter.format(Number(value) || 0);
+  }
+
+  formatDeliveryDate(rawDate: unknown): string {
+    if (!rawDate) return '';
+    const d = new Date(String(rawDate));
+    if (isNaN(d.getTime())) return '';
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    return `${mm}/${d.getFullYear()}`;
+  }
+
   onToggleFavorite(event: Event, propertyId: number): void {
     event.stopPropagation();
     this.favoriteSet.update(set => {
@@ -189,8 +187,17 @@ export class PropertyListComponent {
     this.selectedZone.update(current => (current === zone ? null : zone));
   }
 
+  limparFiltros(): void {
+    this.selectedZone.set(null);
+    this.selectedBairro.set(null);
+    this.selectedTipo.set(null);
+    this.selectedMetragem.set(null);
+    this.selectedDormitorio.set(null);
+    this.sortOrder.set(null);
+  }
+
   verDetalhes(id: number): void {
-    this.loadDetails = true;
+    this.loadDetails.set(true);
     this.router.navigate(['/imoveis', id]);
   }
 
