@@ -1,67 +1,77 @@
-<div class="app-shell">
-  <!-- Imagem de Fundo do Header -->
-  <img [src]="imageBackgroundUrl" alt="Background Header" class="header-bg-img">
+<div class="app-shell" [class.is-scrolled]="scrolled()">
+  @if (imageBackgroundUrl) {
+    <img [src]="imageBackgroundUrl" alt="Background Header" class="header-bg-img" />
+  }
 
-  <!-- Navegação Superior (Desktop) -->
-  <mat-toolbar class="top-nav mat-elevation-z0">
+  <!-- Navegação Superior (Desktop & Glass Bar) -->
+  <header class="top-nav" [class.scrolled]="scrolled()">
     <div class="toolbar-container">
-
-      <!-- Logo / Marca -->
-      <div class="brand">
-        @if (logoSetting()[0].imagesUrl) {
-        <img [src]="logoSetting()[0].imagesUrl" [matTooltip]="logoSetting()[0].description || 'Logo'" class="logo-img" (click)="onImageClick()">
+      <div class="brand" (click)="onImageClick()">
+        @if (logoSetting()[0]?.imagesUrl) {
+          <img
+            [src]="logoSetting()[0].imagesUrl"
+            [alt]="logoSetting()[0].description || 'Logo'"
+            [title]="logoSetting()[0].description || 'Logo'"
+            class="logo-img"
+          />
         }
-
-        <span class="logo-text">
-          {{ propertyService.settings().siteTitle.substring(0, 18).toUpperCase() }}
-        </span>
+        <span class="logo-text">{{ siteTitleShort() }}</span>
       </div>
 
-      <!-- Menu Desktop -->
-      <div class="desktop-menu">
-        @for (item of menuItems(); track item.path) {
-        @if (item.enable) {
-        <a matFab extended [routerLink]="item.path" routerLinkActive="active-link" class="nav-link">
-          <mat-icon>{{ item.icon }}</mat-icon>
-          <span>{{ item.label }}</span>
-        </a>
-        }
-        }
-
-        @if(isBroker()){
-        <button mat-mini-fab matTooltip="Login" style="margin-right: 3px;" aria-label="Login"
-          (click)="handleMenuClick(menuItems()[8], $event)">
-          <mat-icon>person</mat-icon>
-        </button>
+      <nav class="desktop-menu" aria-label="Navegação principal">
+        @for (item of visibleMenuItems(); track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="active-link"
+            class="nav-link">
+            <span>{{ item.label }}</span>
+          </a>
         }
 
-        <!--button mat-mini-fab matTooltip="Compartilhar" aria-label="Compartilhar">
-          <mat-icon>share</mat-icon>
-        </button -->
-      </div>
+        @if (isBroker()) {
+          <button
+            type="button"
+            class="broker-btn"
+            title="Login"
+            aria-label="Login"
+            (click)="handleMenuClick(menuItems()[8], $event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </button>
+        }
+      </nav>
     </div>
-  </mat-toolbar>
+  </header>
 
-  <!-- Conteúdo Principal com Animação -->
-  <main [@routeAnimations]="prepareRoute(outlet)">
-  <router-outlet #outlet="outlet"></router-outlet>
-</main>
+  <!-- Conteúdo Principal -->
+  <main class="main-content">
+    <router-outlet #outlet="outlet" />
+  </main>
 
-  <!-- Navegação Inferior (Mobile) -->
-  <nav class="bottom-nav">
-    @for (item of menuItems(); track item.path) {
-    @if (item.enable) {
-    <a [routerLink]="item.path" routerLinkActive="active-mobile" matRipple class="mobile-nav-item">
-      <mat-icon>{{ item.icon }}</mat-icon>
-      <span>{{ item.label }}</span>
-    </a>
+  <!-- Navegação Inferior (Mobile Dock) -->
+  <nav class="bottom-nav" aria-label="Navegação mobile">
+    @for (item of visibleMenuItems(); track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active-mobile"
+        class="mobile-nav-item">
+        <span>{{ item.label }}</span>
+      </a>
     }
-    }
-    @if(isBroker()){
-    <button mat-mini-fab matTooltip="Login" style="margin-right: 3px;" aria-label="Login"
-      (click)="handleMenuClick(menuItems()[8], $event)">
-      <mat-icon>person</mat-icon>
-    </button>
+
+    @if (isBroker()) {
+      <button
+        type="button"
+        class="mobile-broker-btn"
+        aria-label="Login"
+        (click)="handleMenuClick(menuItems()[8], $event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </button>
     }
   </nav>
 </div>
