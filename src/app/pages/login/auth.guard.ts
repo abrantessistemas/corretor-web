@@ -4,25 +4,22 @@ import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 
 export const authGuard: CanActivateFn = async () => {
-  const dialog = inject(MatDialog);
-
-  // 1. Checa a sessão ativa
-  const sessionActive = sessionStorage.getItem('isLoggedIn') === 'true';
-
-  if (sessionActive) {
+  if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('isLoggedIn') === 'true') {
     return true;
   }
 
-  // 2. Carregamento dinâmico do modal com import()
+  const dialog = inject(MatDialog);
   const { LoginDialogComponent } = await import('./login-dialog');
 
+  const isCompact = typeof window !== 'undefined' && window.innerWidth <= 540;
   const dialogRef = dialog.open(LoginDialogComponent, {
     disableClose: true,
-    width: '400px',
+    width: isCompact ? 'calc(100vw - 24px)' : '420px',
+    maxWidth: '440px',
+    panelClass: 'apple-login-dialog',
     restoreFocus: false
   });
 
-  // 3. Converte o Observable após o encerramento do diálogo numa Promise<boolean>
   const result = await firstValueFrom(dialogRef.afterClosed());
   return Boolean(result);
 };
