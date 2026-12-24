@@ -1,43 +1,21 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
 import {
-  Component,
   ChangeDetectionStrategy,
-  Inject,
+  Component,
   computed,
+  effect,
   inject,
   input,
-  signal,
-  effect
+  signal
 } from '@angular/core';
 import { Router } from '@angular/router';
-
-// Angular Material
-import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatTooltipModule } from '@angular/material/tooltip';
-
-// Services & Interfaces
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Implantacao, Planta, Property, PropertyService } from '../../../services/property';
 
 @Component({
   selector: 'app-property-details',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    CurrencyPipe,
-    DatePipe,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatTabsModule,
-    MatDividerModule,
-    MatDialogModule,
-    MatTooltipModule
-  ],
+  imports: [],
   templateUrl: './property-details.html',
   styleUrl: './property-details.scss'
 })
@@ -46,19 +24,20 @@ export class PropertyDetailsComponent {
   private readonly router = inject(Router);
   private readonly propertyService = inject(PropertyService);
 
-  // Router Input Signal
   readonly id = input<string>();
-
-  // Configurações Globais
   readonly setting = this.propertyService.settings();
 
-  // Estados Reativos
   readonly property = signal<Property | null>(null);
   readonly selectedPlanta = signal<Planta | null>(null);
   readonly selectedImplantacao = signal<Implantacao | null>(null);
+  readonly activeTab = signal<'features' | 'amenities'>('features');
+
+  private readonly brlFormatter = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
 
   constructor() {
-    // Sincroniza o parâmetro id da rota dinamicamente
     effect(() => {
       const propertyId = Number(this.id());
       if (!propertyId) {
@@ -78,20 +57,16 @@ export class PropertyDetailsComponent {
     });
   }
 
-  // Computeds para URLs das Imagens
-  readonly currentImageUrl = computed(() => {
-    return this.selectedPlanta()?.imagesUrl ?? this.property()?.imagesUrl?.[0]?.imagesUrl ?? '';
-  });
+  readonly currentImageUrl = computed(
+    () => this.selectedPlanta()?.imagesUrl ?? this.property()?.imagesUrl?.[0]?.imagesUrl ?? ''
+  );
 
-  readonly currentImageUrl2 = computed(() => {
-    return this.selectedImplantacao()?.imagesUrl ?? this.property()?.imagesUrl?.[0]?.imagesUrl ?? '';
-  });
+  readonly currentImageUrl2 = computed(
+    () => this.selectedImplantacao()?.imagesUrl ?? this.property()?.imagesUrl?.[0]?.imagesUrl ?? ''
+  );
 
-  readonly currentImageUrlLogo = computed(() => {
-    return this.property()?.idealization?.imagesUrl ?? '';
-  });
+  readonly currentImageUrlLogo = computed(() => this.property()?.idealization?.imagesUrl ?? '');
 
-  // Computed Dinâmico do WhatsApp
   readonly whatsappUrl = computed(() => {
     const config = this.setting?.whatsappConfig;
     const number = config?.whatsappNumber || '';
@@ -106,6 +81,18 @@ export class PropertyDetailsComponent {
 
     return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
   });
+
+  formatCurrency(value: unknown): string {
+    return this.brlFormatter.format(Number(value) || 0);
+  }
+
+  formatDeliveryDate(rawDate: unknown): string {
+    if (!rawDate) return '';
+    const d = new Date(String(rawDate));
+    if (isNaN(d.getTime())) return '';
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    return `${mm}/${d.getFullYear()}`;
+  }
 
   selectPlanta(planta: Planta): void {
     this.selectedPlanta.set(planta);
@@ -129,7 +116,6 @@ export class PropertyDetailsComponent {
 
   private openImageModal(imageUrl: string): void {
     if (!imageUrl) return;
-
     this.dialog.open(ImageDialogComponent, {
       data: { url: imageUrl },
       panelClass: 'full-screen-dialog',
@@ -145,17 +131,14 @@ export class PropertyDetailsComponent {
   }
 }
 
-/**
- * Componente do Dialog de Imagem Expandida (Lazy Load / Dialog Leve)
- */
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatDialogModule, MatButtonModule],
+  imports: [],
   template: `
-    <div class="dialog-container" mat-dialog-close aria-label="Fechar visualização">
-      <img [src]="data.url" alt="Imagem expandida em tela cheia" decoding="async">
-      <button mat-flat-button class="close-float-btn">FECHAR</button>
+    <div class="dialog-container" (click)="dialogRef.close()" aria-label="Fechar visualização">
+      <img [src]="data.url" alt="Imagem expandida em tela cheia" decoding="async" (click)="$event.stopPropagation()" />
+      <button type="button" class="close-float-btn" (click)="dialogRef.close()">Fechar</button>
     </div>
   `,
   styles: [`
@@ -164,30 +147,40 @@ export class PropertyDetailsComponent {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(12px);
       width: 100vw;
       height: 100vh;
       cursor: zoom-out;
-      position: relative;
-      padding: 1rem;
+      padding: 16px;
       box-sizing: border-box;
     }
 
     img {
-      max-width: 95vw;
-      max-height: 85vh;
+      max-width: 94vw;
+      max-height: 84vh;
       object-fit: contain;
-      border-radius: 8px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      cursor: default;
     }
 
     .close-float-btn {
-      margin-top: 1rem;
-      border-radius: 20px;
+      margin-top: 14px;
+      height: 40px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 0;
+      background: #ffffff;
+      color: #1d1d1f;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      font-size: 0.88rem;
       font-weight: 700;
+      cursor: pointer;
     }
   `]
 })
 export class ImageDialogComponent {
-  constructor(@Inject(MAT_DIALOG_DATA) public readonly data: { url: string }) { }
+  readonly dialogRef = inject(MatDialogRef<ImageDialogComponent>);
+  readonly data = inject<{ url: string }>(MAT_DIALOG_DATA);
 }

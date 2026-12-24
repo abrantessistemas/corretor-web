@@ -1,237 +1,239 @@
 @if (property(); as projeto) {
-<!-- Background Imagem Otimizada -->
-<div class="hero-bg-wrapper">
-    <img [src]="currentImageUrl2()" alt="Background" decoding="async" fetchpriority="high" class="hero-bg-img">
-</div>
+  <div class="hero-bg-wrapper">
+    @if (currentImageUrl2()) {
+      <img [src]="currentImageUrl2()" alt="Background" decoding="async" fetchpriority="high" class="hero-bg-img" />
+    }
+  </div>
 
-<div class="details-container">
-    <!-- Topo com Navegação -->
+  <div class="details-container">
     <header class="top-nav">
-        <button mat-icon-button (click)="voltar()" class="nav-btn" aria-label="Voltar">
-            <mat-icon>arrow_back</mat-icon>
-        </button>
-        <div class="project-header-mobile">
-            <span class="status-tag">{{ projeto.status }}</span>
-            <h2 class="color-text-inver">{{ projeto.title }}</h2>
-        </div>
+      <button type="button" (click)="voltar()" class="nav-btn" aria-label="Voltar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+      <div class="project-header-mobile">
+        <span class="status-tag">{{ projeto.status }}</span>
+        <h2>{{ projeto.title }}</h2>
+      </div>
     </header>
 
     <div class="content-grid">
-        <!-- Coluna Esquerda: Plantas -->
-        <section class="gallery-column">
-            <div class="main-viewer-wrapper">
-                @if (currentImageUrlLogo()) {
-                <img [src]="currentImageUrlLogo()" alt="Logo" decoding="async" class="brand-logo">
-                }
+      <section class="gallery-column">
+        <div class="main-viewer-wrapper">
+          @if (currentImageUrlLogo()) {
+            <img [src]="currentImageUrlLogo()" alt="Logo" decoding="async" class="brand-logo" />
+          }
 
-                <div class="main-viewer shadow-lg" (click)="openImage()">
-                    <img [src]="currentImageUrl()" [alt]="selectedPlanta()?.description || projeto.title"
-                        decoding="async" fetchpriority="high">
+          <div class="main-viewer" (click)="openImage()">
+            <img [src]="currentImageUrl()" [alt]="selectedPlanta()?.description || projeto.title" decoding="async" fetchpriority="high" />
 
-                    @if (selectedPlanta(); as sp) {
-                    <div class="planta-label">
-                        <mat-icon>straighten</mat-icon>
-                        <span>{{ sp.description }}</span>
-                    </div>
-                    }
-                </div>
-            </div>
-
-            <div class="planta-selector-wrapper">
-                <h3>Opções de Plantas Disponíveis</h3>
-                <div class="planta-thumbnails">
-                    @for (planta of projeto.planta; track planta.id) {
-                    <div class="planta-thumb-card" [class.active]="selectedPlanta()?.id === planta.id"
-                        (click)="selectPlanta(planta)">
-                        <div class="img-box">
-                            <img [src]="planta.imagesUrl" alt="Thumbnail Planta" loading="lazy" decoding="async">
-                        </div>
-                        <div class="thumb-info">
-                            <span class="area">{{ planta.specs.area }}m²</span>
-                            <span class="type">{{ planta.category }}</span>
-                        </div>
-                    </div>
-                    } @empty {
-                    <p class="no-data">Imagens de plantas em breve.</p>
-                    }
-                </div>
-            </div>
-        </section>
-
-        <!-- Coluna Direita: Preço e Infos -->
-        <section class="info-column">
-            <div class="desktop-header">
-                <mat-chip-set class="color-text-inver">
-                    @for (cat of projeto.category; track cat) {
-                    <mat-chip class="custom-chip">{{ cat }}</mat-chip>
-                    }
-                    @if (projeto.date) {
-                    <mat-chip class="date-chip">Entrega: {{ projeto.date | date: 'MM/yyyy' }}</mat-chip>
-                    }
-                </mat-chip-set>
-                <h1 class="color-text-inver">{{ projeto.title }}</h1>
-                <p class="subtitle">{{ projeto.subtitle || 'O endereço da sua nova conquista' }}</p>
-                <p class="location"><mat-icon>place</mat-icon> {{ projeto.location.bairro }}</p>
-            </div>
-
-            @let currentData = selectedPlanta() || projeto;
-            <div class="pricing-card">
-                @if (setting.exibirValor) {
-                <div class="price-header">
-                    <span class="label">Investimento</span>
-                    <h2 class="main-price">
-                        {{ (currentData.price_promo > 0 ? currentData.price_promo : currentData.price) | currency:'BRL'
-                        }}
-                    </h2>
-                    @if (currentData.price_promo > 0) {
-                    <span class="old-price">De {{ currentData.price | currency:'BRL' }}</span>
-                    }
-                </div>
-                }
-                <div class="unit-status" [attr.data-status]="selectedPlanta()?.status || projeto.status">
-                    <mat-icon>info</mat-icon>
-                    <span>Status: {{ selectedPlanta()?.status || projeto.status }}</span>
-                </div>
-            </div>
-
-            <!-- Especificações Responsivas e Seguras -->
-            <div class="specs-grid">
-                @if (selectedPlanta()?.specs?.area || projeto.specs.area) {
-                <div class="spec-tile">
-                    <mat-icon>square_foot</mat-icon>
-                    <strong>{{ selectedPlanta()?.specs?.area || projeto.specs.area }}m²</strong>
-                    <span>Área Privativa</span>
-                </div>
-                }
-                @if (selectedPlanta()?.specs?.bedrooms || projeto.specs.bedrooms) {
-                <div class="spec-tile">
-                    <mat-icon>bed</mat-icon>
-                    <strong>{{ selectedPlanta()?.specs?.bedrooms || projeto.specs.bedrooms }}</strong>
-                    <span>Dormitórios</span>
-                </div>
-                }
-                @if (selectedPlanta()?.specs?.bathrooms || projeto.specs.bathrooms) {
-                <div class="spec-tile">
-                    <mat-icon>shower</mat-icon>
-                    <strong>{{ selectedPlanta()?.specs?.bathrooms || projeto.specs.bathrooms }}</strong>
-                    <span>Banheiros</span>
-                </div>
-                }
-                @if (selectedPlanta()?.specs?.suits || projeto.specs.suits) {
-                <div class="spec-tile">
-                    <mat-icon>bathtub</mat-icon>
-                    <strong>{{ selectedPlanta()?.specs?.suits || projeto.specs.suits }}</strong>
-                    <span>Suítes</span>
-                </div>
-                }
-                @if (selectedPlanta()?.specs?.garden) {
-                <div class="spec-tile">
-                    <mat-icon>grass</mat-icon>
-                    <span>Garden</span>
-                </div>
-                }
-                @if (selectedPlanta()?.specs?.balcony) {
-                <div class="spec-tile">
-                    <mat-icon>balcony</mat-icon>
-                    <span>Varanda</span>
-                </div>
-                }
-                @if (selectedPlanta()?.specs?.parking) {
-                <div class="spec-tile">
-                    <mat-icon>directions_car</mat-icon>
-                    <strong>{{ selectedPlanta()?.specs?.parking }}</strong>
-                    <span>Vagas</span>
-                </div>
-                }
-            </div>
-
-            <div class="actions-group">
-                <a mat-flat-button class="main-cta" [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">
-                    <mat-icon>whatsapp</mat-icon> FALAR COM CONSULTOR
-                </a>
-                <button mat-raised-button color="primary" [disabled]="!projeto.bookUrl"
-                    matTooltip="Fale com um consultor para obter o book.">
-                    <mat-icon>download</mat-icon> BAIXAR BOOK COMPLETO
-                </button>
-            </div>
-
-            <mat-divider class="my-4"></mat-divider>
-
-            <div class="description-box">
-                <h3>Sobre o Empreendimento</h3>
-                <p>{{ projeto.description || 'Um projeto pensado nos mínimos detalhes para oferecer conforto,
-                    sofisticação e uma localização estratégica no coração da cidade.' }}</p>
-            </div>
-        </section>
-    </div>
-
-    <!-- Seção de Implantações -->
-    <section class="gallery-column my-8">
-        <div class="main-viewer-implantacao shadow-lg" (click)="openImage2()">
-            <img [src]="currentImageUrl2()" [alt]="selectedImplantacao()?.description || projeto.title" loading="lazy"
-                decoding="async">
-            @if (selectedImplantacao(); as sp) {
-            <div class="planta-label">
-                <mat-icon>mood_heart</mat-icon>
+            @if (selectedPlanta(); as sp) {
+              <div class="planta-label">
                 <span>{{ sp.description }}</span>
-            </div>
+              </div>
             }
+          </div>
         </div>
 
         <div class="planta-selector-wrapper">
-            <h3>Implantações</h3>
-            <div class="planta-thumbnails">
-                @for (implantacao of projeto.imagesUrl; track implantacao.id) {
-                <div class="planta-thumb-card" [class.active]="selectedImplantacao()?.id === implantacao.id"
-                    (click)="selectImplantacao(implantacao)">
-                    <div class="img-box">
-                        <img [src]="implantacao.imagesUrl" alt="Thumbnail Implantação" loading="lazy" decoding="async">
-                    </div>
-                    <div class="thumb-info">
-                        <span class="type">{{ implantacao.description }}</span>
-                    </div>
+          <h3>Opções de Plantas Disponíveis</h3>
+          <div class="planta-thumbnails">
+            @for (planta of projeto.planta; track planta.id) {
+              <button
+                type="button"
+                class="planta-thumb-card"
+                [class.active]="selectedPlanta()?.id === planta.id"
+                (click)="selectPlanta(planta)">
+                <div class="img-box">
+                  <img [src]="planta.imagesUrl" alt="Thumbnail Planta" loading="lazy" decoding="async" />
                 </div>
-                } @empty {
-                <p class="no-data">Imagens da implantação em breve.</p>
-                }
-            </div>
+                <div class="thumb-info">
+                  <span class="area">{{ planta.specs.area }}m²</span>
+                  <span class="type">{{ planta.category }}</span>
+                </div>
+              </button>
+            } @empty {
+              <p class="no-data">Imagens de plantas em breve.</p>
+            }
+          </div>
         </div>
+      </section>
+
+      <section class="info-column">
+        <div class="desktop-header">
+          <div class="chips-row">
+            @for (cat of projeto.category; track cat) {
+              <span class="custom-chip">{{ cat }}</span>
+            }
+            @if (formatDeliveryDate(projeto.date)) {
+              <span class="date-chip">Entrega: {{ formatDeliveryDate(projeto.date) }}</span>
+            }
+          </div>
+          <h1>{{ projeto.title }}</h1>
+          <p class="subtitle">{{ projeto.subtitle || 'O endereço da sua nova conquista' }}</p>
+          @if (projeto.location?.bairro) {
+            <p class="location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>{{ projeto.location.bairro }}</span>
+            </p>
+          }
+        </div>
+
+        @let currentData = selectedPlanta() || projeto;
+        <div class="pricing-card">
+          @if (setting?.exibirValor) {
+            <div class="price-header">
+              <span class="label">Investimento</span>
+              <h2 class="main-price">
+                {{ formatCurrency(currentData.price_promo > 0 ? currentData.price_promo : currentData.price) }}
+              </h2>
+              @if (currentData.price_promo > 0) {
+                <span class="old-price">De {{ formatCurrency(currentData.price) }}</span>
+              }
+            </div>
+          }
+          <div class="unit-status" [attr.data-status]="selectedPlanta()?.status || projeto.status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Status: {{ selectedPlanta()?.status || projeto.status }}</span>
+          </div>
+        </div>
+
+        <div class="specs-grid">
+          @if (selectedPlanta()?.specs?.area || projeto.specs?.area) {
+            <div class="spec-tile">
+              <strong>{{ selectedPlanta()?.specs?.area || projeto.specs?.area }}m²</strong>
+              <span>Área Privativa</span>
+            </div>
+          }
+          @if (selectedPlanta()?.specs?.bedrooms || projeto.specs?.bedrooms) {
+            <div class="spec-tile">
+              <strong>{{ selectedPlanta()?.specs?.bedrooms || projeto.specs?.bedrooms }}</strong>
+              <span>Dormitórios</span>
+            </div>
+          }
+          @if (selectedPlanta()?.specs?.bathrooms || projeto.specs?.bathrooms) {
+            <div class="spec-tile">
+              <strong>{{ selectedPlanta()?.specs?.bathrooms || projeto.specs?.bathrooms }}</strong>
+              <span>Banheiros</span>
+            </div>
+          }
+          @if (selectedPlanta()?.specs?.suits || projeto.specs?.suits) {
+            <div class="spec-tile">
+              <strong>{{ selectedPlanta()?.specs?.suits || projeto.specs?.suits }}</strong>
+              <span>Suítes</span>
+            </div>
+          }
+          @if (selectedPlanta()?.specs?.garden) {
+            <div class="spec-tile">
+              <strong>Garden</strong>
+              <span>Área</span>
+            </div>
+          }
+          @if (selectedPlanta()?.specs?.balcony) {
+            <div class="spec-tile">
+              <strong>Varanda</strong>
+              <span>Espaço</span>
+            </div>
+          }
+          @if (selectedPlanta()?.specs?.parking) {
+            <div class="spec-tile">
+              <strong>{{ selectedPlanta()?.specs?.parking }}</strong>
+              <span>Vagas</span>
+            </div>
+          }
+        </div>
+
+        <div class="actions-group">
+          <a class="main-cta" [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">
+            Falar com consultor
+          </a>
+          <button type="button" class="secondary-cta" [disabled]="!projeto.bookUrl" title="Fale com um consultor para obter o book.">
+            Baixar book completo
+          </button>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <div class="description-box">
+          <h3>Sobre o Empreendimento</h3>
+          <p>{{ projeto.description || 'Um projeto pensado nos mínimos detalhes para oferecer conforto, sofisticação e uma localização estratégica no coração da cidade.' }}</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="gallery-column my-8">
+      <div class="main-viewer-implantacao" (click)="openImage2()">
+        <img [src]="currentImageUrl2()" [alt]="selectedImplantacao()?.description || projeto.title" loading="lazy" decoding="async" />
+        @if (selectedImplantacao(); as sp) {
+          <div class="planta-label">
+            <span>{{ sp.description }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="planta-selector-wrapper">
+        <h3>Implantações</h3>
+        <div class="planta-thumbnails">
+          @for (implantacao of projeto.imagesUrl; track implantacao.id) {
+            <button
+              type="button"
+              class="planta-thumb-card"
+              [class.active]="selectedImplantacao()?.id === implantacao.id"
+              (click)="selectImplantacao(implantacao)">
+              <div class="img-box">
+                <img [src]="implantacao.imagesUrl" alt="Thumbnail Implantação" loading="lazy" decoding="async" />
+              </div>
+              <div class="thumb-info">
+                <span class="type">{{ implantacao.description }}</span>
+              </div>
+            </button>
+          } @empty {
+            <p class="no-data">Imagens da implantação em breve.</p>
+          }
+        </div>
+      </div>
     </section>
 
-    <!-- Abas Adicionais -->
     <section class="extra-tabs">
-        <mat-tab-group animationDuration="200ms">
-            <mat-tab label="Diferenciais da Unidade">
-                <div class="tab-content">
-                    <div class="feature-grid">
-                        @for (feature of (selectedPlanta()?.features?.length ? selectedPlanta()?.features :
-                        projeto.features); track feature) {
-                        <div class="feature-item">
-                            <mat-icon class="icon-accent">verified</mat-icon>
-                            <span>{{ feature }}</span>
-                        </div>
-                        } @empty {
-                        <p class="no-data">Sem diferenciais informados.</p>
-                        }
-                    </div>
-                </div>
-            </mat-tab>
+      <div class="tabs-bar" role="tablist">
+        <button type="button" role="tab" [class.active]="activeTab() === 'features'" (click)="activeTab.set('features')">
+          Diferenciais da Unidade
+        </button>
+        <button type="button" role="tab" [class.active]="activeTab() === 'amenities'" (click)="activeTab.set('amenities')">
+          Lazer e Comodidades
+        </button>
+      </div>
 
-            <mat-tab label="Lazer e Comodidades">
-                <div class="tab-content">
-                    <div class="amenities-list">
-                        @for (amenity of projeto.amenities; track amenity) {
-                        <div class="amenity-card">
-                            <mat-icon class="icon-star">star</mat-icon>
-                            <span>{{ amenity }}</span>
-                        </div>
-                        } @empty {
-                        <p class="no-data">Sem itens de lazer informados.</p>
-                        }
-                    </div>
-                </div>
-            </mat-tab>
-        </mat-tab-group>
+      @if (activeTab() === 'features') {
+        <div class="tab-content">
+          <div class="feature-grid">
+            @for (feature of (selectedPlanta()?.features?.length ? selectedPlanta()?.features : projeto.features); track feature) {
+              <div class="feature-item">
+                <span class="dot" aria-hidden="true"></span>
+                <span>{{ feature }}</span>
+              </div>
+            } @empty {
+              <p class="no-data">Sem diferenciais informados.</p>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="tab-content">
+          <div class="amenities-list">
+            @for (amenity of projeto.amenities; track amenity) {
+              <div class="amenity-card">
+                <span>{{ amenity }}</span>
+              </div>
+            } @empty {
+              <p class="no-data">Sem itens de lazer informados.</p>
+            }
+          </div>
+        </div>
+      }
     </section>
-</div>
+  </div>
 }
